@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Smart School Timetable Generator</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src='//libtl.com/sdk.js' data-zone='12170269' data-sdk='show_12170269'></script>
 <style>
 :root{--bg: #0f1420; --bg2: #161d2d; --card: #1b2434; --line: #2a3548;
 --txt: #e8eefc; --mut: #93a1bb; --acc: #3d8bfd; --acc2: #1f6feb;
@@ -151,8 +152,8 @@ table.pt td.ptfree{background: #fafafa;}
 .ptsum{margin-top: 8px;}
 .ptsum h2{font-size: 10px; margin: 0 0 4px 0; text-transform: uppercase; color: #1f3a5f;}
 table.ptsumt{width: 100%; border-collapse: collapse;}
-table.ptsumt th, table.ptsumt td{border: 1px solid #767e94; padding: 2px 4px; font-size: 8.4px; text-align: left;}
-table.ptsumt thead th{background: #1f3a5f; color: #fff; font-size: 8.4px;}
+table.ptsumt th, table.ptsumt td{border: 1px solid #65748b !important; padding: 2px 4px; font-size: 8.4px; text-align: left; border-left: 1.2px solid #65748b !important; border-right: 1.2px solid #65748b !important;}
+table.ptsumt thead th{background: #1f3a5f !important; color: #fff !important; font-size: 8.4px; border-top: 1.2px solid #65748b !important; border-bottom: 1.2px solid #65748b !important;}
 table.ptsumt td.c{text-align: center;}
 table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 .ptfoot{display: flex; gap: 12px; margin-top: 12px;}
@@ -310,7 +311,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 // localStorage; a stale or mistyped value there made EVERY request fail with a
 // connection error, in that browser only. A stored value is now ignored and
 // replaced by the correct endpoint, so a bad leftover can never break the app.
-var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABq80Eaux5Fgxb2z3FVaogGbzz0uHWEHsYvpNBMHMcD76m5fh6Zan-SE25LovH318h2u4ZyykKYxeD0eY6CNqPEFGocK8jQGrnqIp6U3pnMXoGMmkwyYjaswXTEdGAI9aVTUJ4LxYqWvTaO2mbojNx4BoheXxHnf8PHa5VUqc1vPAcjCMOnWWcP9KojfsnzyBK8IQXd";
+var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrC0pe2Lc8arVJXFygJdj1wT-7wb7r2XVCI9jE3uYnDqkXugf_j5GKGq7YU8YAYuQeeZzC_bgI4MLjsNk6dFazc0JScl8KxUxbaKwIGJuSMvoau9BTMzau7G17AXzVrTFdi7-gvAsLtwUn8pCz53YPMHFcgZlcgpI1fLa1P5ylPxLkRecOjhqEzP6JrLnfjolHCZvO";
 try {
   if (localStorage.getItem("tt_api") !== null && localStorage.getItem("tt_api") !== API) {
     localStorage.setItem("tt_api", API);
@@ -663,6 +664,7 @@ var NAV = [
   {id: "timetable", ic: "\u25A6", label: "View Timetable"},
   {id: "export", ic: "\u2913", label: "Export"},
   {id: "print", ic: "\u2316", label: "Print School Timetable"},
+  {id: "rewards", ic: "\u2605", label: "Rewards"},
   {id: "school", ic: "\u2691", label: "Settings"}
 ];
 var MNAV = [
@@ -675,7 +677,7 @@ var MNAV = [
 function navAllowed(v){
   // Teachers and students never see school management pages.
   if (canWrite()) { return true; }
-  var readOnly = ["dash", "timetable", "export", "menu"];
+  var readOnly = ["dash", "timetable", "export", "menu", "rewards"];
   if (isSuper()) { readOnly.push("admins"); }
   return readOnly.indexOf(v) >= 0;
 }
@@ -694,7 +696,7 @@ function drawNav(){
     links[j].onclick = function(){ go(this.getAttribute("data-go")); };
   }
   var mh = "";
-  var tail = ["subjects", "rooms", "periods", "settings", "curriculum", "generate", "timetable", "conflicts", "export", "school", "admins", "menu"];
+  var tail = ["subjects", "rooms", "periods", "settings", "curriculum", "generate", "timetable", "conflicts", "export", "school", "admins", "rewards", "menu"];
   for (var m = 0; m < MNAV.length; m++) {
     var mn = MNAV[m];
     if (mn.id !== "menu" && !navAllowed(mn.id)) { continue; }
@@ -728,6 +730,7 @@ function menuView(){
     {v: "timetable", l: "View timetable", d: "Weekly grid"},
     {v: "conflicts", l: "Conflicts", d: "Teacher and room clashes"},
     {v: "export", l: "Export", d: "PDF, Excel, CSV"},
+    {v: "rewards", l: "Rewards", d: "Watch Monetag ads and earn points for PDF downloads"},
     {v: "school", l: "Settings", d: "School name, periods, conflicts, administrators"}
   ];
   var h = head("All pages", (S.school.name || "My School") + " - " + ((S.me || {}).name || "") + ", " + roleLabel());
@@ -770,6 +773,7 @@ function go(v){
   else if (v === "conflicts") { confView(); }
   else if (v === "export") { expView(); }
   else if (v === "print") { printView(); }
+  else if (v === "rewards") { rewardsView(); }
   else if (v === "admins") { admView(); }
   bindTabs();
 }
@@ -1882,6 +1886,98 @@ var EXP_TARGET = "";
 var EXP_GRADE = "";
 var EXP_DAY = "";
 var EXP_FMT = "pdf";
+var EXP_PDF_REQUEST_ID = "";
+var EXP_BUSY = false;
+function uniqueActionId(prefix){
+  var randomPart = "";
+  try {
+    var bytes = new Uint32Array(2);
+    window.crypto.getRandomValues(bytes);
+    randomPart = bytes[0].toString(16) + bytes[1].toString(16);
+  } catch (e) {
+    randomPart = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  }
+  return String(prefix || "req") + "_" + Date.now() + "_" + randomPart;
+}
+var REWARD_BUSY = false;
+var REWARD_DATA = null;
+function rewardsRender(d, statusText){
+  REWARD_DATA = d || {balance: 0, ads_watched: 0, total_earned: 0};
+  var balance = Math.max(0, Number(REWARD_DATA.balance || 0));
+  var watched = Math.max(0, Number(REWARD_DATA.ads_watched || 0));
+  var earned = Math.max(0, Number(REWARD_DATA.total_earned || 0));
+  var remaining = Math.max(0, 5000 - balance);
+  var adsNeeded = Math.ceil(remaining / 500);
+  var percent = Math.min(100, Math.round(balance / 5000 * 100));
+  var h = head("Rewards", "Earn points by watching verified Monetag advertisements");
+  h += "<div class='kpis'>";
+  h += "<div class='kpi ok'><div class='v'>" + balance.toLocaleString() + "</div><div class='l'>Available points</div></div>";
+  h += "<div class='kpi'><div class='v'>" + watched.toLocaleString() + "</div><div class='l'>Verified ads watched</div></div>";
+  h += "<div class='kpi'><div class='v'>" + earned.toLocaleString() + "</div><div class='l'>Total points earned</div></div>";
+  h += "</div><div class='card'><h2>PDF download target</h2>";
+  h += "<div style='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px'><b>" + balance.toLocaleString() + " / 5,000 points</b><span class='pill'>" + percent + "% complete</span></div>";
+  h += "<div style='height:12px;background:#111827;border:1px solid var(--line);border-radius:20px;overflow:hidden'><div style='height:100%;width:" + percent + "%;background:linear-gradient(90deg,#2ecc8f,#3d8bfd);border-radius:20px'></div></div>";
+  h += "<div class='muted' style='font-size:13px;margin-top:9px'>" + (remaining === 0 ? "You have enough points to download or send a PDF." : "You need " + remaining.toLocaleString() + " more points (" + adsNeeded + " valued ads) to unlock a PDF.") + "</div></div>";
+  h += "<div class='card'><h2>Earn points</h2><div class='note'>Each Monetag advertisement confirmed as <b>valued</b> earns 500 points. Non-valued, early-close, unavailable or failed ads earn 0 points. 10 valued ads = 5,000 points.</div>";
+  h += "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px'><button class='primary' id='rewardWatch'" + (REWARD_BUSY ? " disabled" : "") + ">Watch Advertisement (+500 Points)</button><button class='ghost' id='rewardRefresh'>Refresh Balance</button></div>";
+  h += "<div id='rewardStatus' style='margin-top:12px'>" + (statusText ? "<div class='note'>" + esc(statusText) + "</div>" : "") + "</div></div>";
+  h += "<div class='note'>PDF download or delivery to Telegram costs 5,000 points. Excel and CSV exports remain free.</div>";
+  $("main").innerHTML = h;
+  if ($("rewardWatch")) { $("rewardWatch").onclick = rewardAdWatch; }
+  if ($("rewardRefresh")) { $("rewardRefresh").onclick = function(){ rewardsLoad("Balance refreshed."); }; }
+}
+function rewardsLoad(statusText){
+  api("rewards.balance").then(function(d){
+    if (VIEW === "rewards") { rewardsRender(d, statusText || ""); }
+  }).catch(function(e){
+    if (VIEW === "rewards") {
+      $("main").innerHTML = head("Rewards", "Your points balance") + "<div class='card'><div class='errbox'>" + esc(e.message || String(e)) + "</div><button class='sm primary' id='rewardRetry'>Retry</button></div>";
+      if ($("rewardRetry")) { $("rewardRetry").onclick = function(){ rewardsLoad(""); }; }
+    }
+  });
+}
+function rewardsView(){
+  $("main").innerHTML = head("Rewards", "Loading your secure points balance...") + "<div class='card'><div class='empty'>Loading rewards...</div></div>";
+  rewardsLoad("");
+}
+function rewardWaitForCredit(beforeBalance, tries){
+  return api("rewards.balance").then(function(d){
+    if (Number(d.balance || 0) >= beforeBalance + 500 || tries <= 0) { return d; }
+    return new Promise(function(resolve){ setTimeout(resolve, 2000); }).then(function(){ return rewardWaitForCredit(beforeBalance, tries - 1); });
+  });
+}
+function rewardAdWatch(){
+  if (REWARD_BUSY) { return; }
+  if (typeof window.show_12170269 !== "function") { toast("Monetag is still loading. Please try again in a moment.", "err"); return; }
+  REWARD_BUSY = true;
+  var beforeBalance = Number((REWARD_DATA || {}).balance || 0);
+  var ymid = uniqueActionId("rwd");
+  if ($("rewardWatch")) { $("rewardWatch").disabled = true; }
+  if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Preparing your ad session...</div>"; }
+  api("rewards.prepare", {ymid: ymid}).then(function(){
+    if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Advertisement loading. Watch until Monetag confirms the event.</div>"; }
+    return window.show_12170269({ymid: ymid, requestVar: "rewards_page"});
+  }).then(function(event){
+    if (!event || event.reward_event_type !== "valued") {
+      REWARD_BUSY = false;
+      rewardsLoad("Monetag did not confirm a valued paid ad, so no points were added.");
+      return;
+    }
+    if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Waiting for Monetag's secure server confirmation...</div>"; }
+    rewardWaitForCredit(beforeBalance, 15).then(function(d){
+      REWARD_BUSY = false;
+      var credited = Number(d.balance || 0) >= beforeBalance + 500;
+      rewardsRender(d, credited ? "Success! 500 points were credited." : "Monetag's postback is still processing. Refresh your balance shortly.");
+    }).catch(function(){
+      REWARD_BUSY = false;
+      rewardsLoad("The balance could not be refreshed. Please try again.");
+    });
+  }).catch(function(){
+    REWARD_BUSY = false;
+    rewardsLoad("The ad could not be completed or verified. No points were added.");
+  });
+}
+
 function expLessonsStored(){
   var n = 0;
   var t = S.timetables || {};
@@ -1970,6 +2066,7 @@ function expView(){
   h = h + "<label class='chk'><input type='radio' name='expf' value='pdf'" + (EXP_FMT === "pdf" ? " checked" : "") + "><span><b>PDF</b> - one page per class with the weekly grid, lesson times, subjects, teachers and classrooms</span></label>";
   h = h + "<label class='chk'><input type='radio' name='expf' value='excel'" + (EXP_FMT === "excel" ? " checked" : "") + "><span><b>Excel</b> - a sorted lesson list plus a sheet per class</span></label>";
   h = h + "<label class='chk'><input type='radio' name='expf' value='csv'" + (EXP_FMT === "csv" ? " checked" : "") + "><span><b>CSV</b> - one row per lesson: day, period, start, end, subject, teacher, class, classroom</span></label>";
+  h = h + "<div class='note'>PDF downloads cost 5,000 points. Excel and CSV downloads are free.</div>";
   h = h + "<div style='margin-top:12px'><button class='primary' id='expGo'>Download</button></div>";
   h = h + "<div id='expOut' style='margin-top:12px'></div>";
   h = h + "<div class='note' style='margin-top:10px'>Excel files are written in the SpreadsheetML format (.xls), which Excel, LibreOffice and Google Sheets all open. "
@@ -1987,7 +2084,12 @@ function expView(){
   $("expGo").onclick = function(){ doExport(EXP_FMT); };
 }
 function doExport(fmt){
+  if (EXP_BUSY) { return; }
   var req = {scope: EXP_SCOPE};
+  if (fmt === "pdf") {
+    if (EXP_PDF_REQUEST_ID === "") { EXP_PDF_REQUEST_ID = uniqueActionId("exp_pdf"); }
+    req.pdf_request_id = EXP_PDF_REQUEST_ID;
+  }
   if (EXP_SCOPE === "class" || EXP_SCOPE === "section" || EXP_SCOPE === "teacher") {
     if (EXP_TARGET === "") {
       var sel = $("expTarget");
@@ -2006,8 +2108,13 @@ function doExport(fmt){
     req.grade = EXP_GRADE;
   }
   if (String(EXP_DAY) !== "") { req.day = parseInt(EXP_DAY, 10); }
+  EXP_BUSY = true;
+  if ($("expGo")) { $("expGo").disabled = true; }
   $("expOut").innerHTML = "<div class='muted'>Building the file...</div>";
   api("export." + fmt, req).then(function(d){
+    EXP_BUSY = false;
+    if ($("expGo")) { $("expGo").disabled = false; }
+    if (fmt === "pdf") { EXP_PDF_REQUEST_ID = ""; }
     var content = d.content || "";
     var mime = d.mime || "text/plain";
     if (content === "") {
@@ -2028,7 +2135,12 @@ function doExport(fmt){
                   (d.lessons || 0) + " lesson(s)" + (d.pages ? ", " + d.pages + " page(s)" : "") +
                   "). Check your downloads.</div>";
     $("expOut").innerHTML = summary;
-  }).catch(function(e){ $("expOut").innerHTML = ""; fail(e); });
+  }).catch(function(e){
+    EXP_BUSY = false;
+    if ($("expGo")) { $("expGo").disabled = false; }
+    $("expOut").innerHTML = "";
+    fail(e);
+  });
 }
 function saveBlob(blob, filename){
   if (window.navigator && window.navigator.msSaveOrOpenBlob) {
@@ -2169,6 +2281,8 @@ function printSheetHtml(d){
   return h + "</div></div>";
 }
 var PDF_SENDING = false;
+var PDF_DOWNLOAD_ID = "";
+var PRINT_CONSUME_ID = "";
 function pdfStatusHtml(kind, text, withRetry){
   var cls = "note";
   if (kind === "err") { cls = "errbox"; }
@@ -2238,6 +2352,7 @@ function printLoad(){
 function printView(){
   var h = head("Print School Timetable", "One A4 landscape page: the whole school grid plus the teacher workload summary");
   h = h + printCtlHtml();
+  h = h + "<div class='note'>Downloading or sending this PDF costs 5,000 points. Previewing and printing are free.</div>";
   h = h + "<div id='pSheet'></div>";
   $("main").innerHTML = h;
   $("pLang").onchange = function(){ PRINT_OPT.lang = this.value; printLoad(); };
@@ -2253,17 +2368,28 @@ function printView(){
   };
   $("pSend").onclick = function(){ sendPdfToTelegram(); };
   $("pDev").onclick = function(){
-    if (!PRINT_DATA) { toast("Wait for the preview to appear first.", "err"); return; }
+    if (!PRINT_DATA || PDF_SENDING) { toast("Wait for the preview to appear first.", "err"); return; }
+    if (PDF_DOWNLOAD_ID === "") { PDF_DOWNLOAD_ID = uniqueActionId("print_pdf"); }
+    PDF_SENDING = true;
+    $("pDev").disabled = true;
     $("pMsg").innerHTML = "<div class='muted'>Building the PDF...</div>";
-    api("print.pdf", {print_opts: printOptsSend()}).then(function(d){
+    api("print.pdf", {print_opts: printOptsSend(), pdf_request_id: PDF_DOWNLOAD_ID}).then(function(d){
       var content = d.content || "";
       var bin = atob(content);
       var bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
       saveBlob(new Blob([bytes], {type: d.mime || "application/pdf"}), d.filename);
+      PDF_DOWNLOAD_ID = "";
+      PDF_SENDING = false;
+      if ($("pDev")) { $("pDev").disabled = false; }
       $("pMsg").innerHTML = "<div class='note'>Saved " + esc(d.filename) + " - " +
         (d.lessons || 0) + " lesson(s) on one A4 landscape page. Check your downloads.</div>";
-    }).catch(function(e){ $("pMsg").innerHTML = ""; fail(e); });
+    }).catch(function(e){
+      PDF_SENDING = false;
+      if ($("pDev")) { $("pDev").disabled = false; }
+      $("pMsg").innerHTML = "";
+      fail(e);
+    });
   };
   printLoad();
 }
