@@ -311,7 +311,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 // localStorage; a stale or mistyped value there made EVERY request fail with a
 // connection error, in that browser only. A stored value is now ignored and
 // replaced by the correct endpoint, so a bad leftover can never break the app.
-var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrC0pe2Lc8arVJXFygJdj1wT-7wb7r2XVCI9jE3uYnDqkXugf_j5GKGq7YU8YAYuQeeZzC_bgI4MLjsNk6dFazc0JScl8KxUxbaKwIGJuSMvoau9BTMzau7G17AXzVrTFdi7-gvAsLtwUn8pCz53YPMHFcgZlcgpI1fLa1P5ylPxLkRecOjhqEzP6JrLnfjolHCZvO";
+var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrC2NnU94DxWzvyqaz_uQNqlN_2TIegeF8vkog5XtzTwZk82ZPonGuXS9jEsLuQwTZ5wHFEV2QZBst3HqioQMfXMVZr8nUQvWoatl_hEZQaoFx289rviF9NELpK1yjl-fjjWz6lnW_N9WrwzOHYrWC2Ty58K6Df2_ABCFfSrph1uMhwxzv7S5oTItk_T7itjUaP-w-";
 try {
   if (localStorage.getItem("tt_api") !== null && localStorage.getItem("tt_api") !== API) {
     localStorage.setItem("tt_api", API);
@@ -1958,23 +1958,24 @@ function rewardAdWatch(){
     if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Advertisement loading. Watch until Monetag confirms the event.</div>"; }
     return window.show_12170269({ymid: ymid, requestVar: "rewards_page"});
   }).then(function(event){
-    if (!event || event.reward_event_type !== "valued") {
+    if (event && event.reward_event_type === "valued") {
+      alert("You have seen an ad!");
+      if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Waiting for Monetag's secure server confirmation...</div>"; }
+      rewardWaitForCredit(beforeBalance, 15).then(function(d){
+        REWARD_BUSY = false;
+        var credited = Number(d.balance || 0) >= beforeBalance + 500;
+        rewardsRender(d, credited ? "Success! 500 points were credited." : "Monetag's postback is still processing. Refresh your balance shortly.");
+      }).catch(function(){
+        REWARD_BUSY = false;
+        rewardsLoad("The balance could not be refreshed. Please try again.");
+      });
+    } else {
       REWARD_BUSY = false;
-      rewardsLoad("Monetag did not confirm a valued paid ad, so no points were added.");
-      return;
+      rewardsLoad("This ad was not valued. No points were added.");
     }
-    if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Waiting for Monetag's secure server confirmation...</div>"; }
-    rewardWaitForCredit(beforeBalance, 15).then(function(d){
-      REWARD_BUSY = false;
-      var credited = Number(d.balance || 0) >= beforeBalance + 500;
-      rewardsRender(d, credited ? "Success! 500 points were credited." : "Monetag's postback is still processing. Refresh your balance shortly.");
-    }).catch(function(){
-      REWARD_BUSY = false;
-      rewardsLoad("The balance could not be refreshed. Please try again.");
-    });
   }).catch(function(){
     REWARD_BUSY = false;
-    rewardsLoad("The ad could not be completed or verified. No points were added.");
+    rewardsLoad("The ad failed to load or could not be verified.");
   });
 }
 
@@ -4179,7 +4180,27 @@ function genBatchSize(n){
   if (n <= 60) { return 8; }
   return 10;
 }
-function runGenerate(isRegen){
+function runGenerate(isRegen, adCompleted){
+  // Show one Monetag rewarded interstitial before every timetable generation.
+  // The SDK promise resolution starts generation; no valued-event/postback wait
+  // is required here because this is not a points-reward transaction.
+  if (!adCompleted) {
+    if (window.__SAGANTAA_GEN_AD_BUSY) { return; }
+    if (typeof window.show_12170269 !== "function") {
+      toast("Monetag is still loading. Please try again in a moment.", "err");
+      return;
+    }
+    window.__SAGANTAA_GEN_AD_BUSY = true;
+    var genYmid = uniqueActionId("gen");
+    window.show_12170269({ymid: genYmid, requestVar: "generate_timetable"}).then(function(){
+      window.__SAGANTAA_GEN_AD_BUSY = false;
+      runGenerate(isRegen, true);
+    }).catch(function(){
+      window.__SAGANTAA_GEN_AD_BUSY = false;
+      toast("The advertisement could not be completed. Please try again.", "err");
+    });
+    return;
+  }
   var ids = chosenSections();
   if (ids.length === 0) { toast("Choose at least one class.", "err"); return; }
   var rooms = true;
