@@ -311,7 +311,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 // localStorage; a stale or mistyped value there made EVERY request fail with a
 // connection error, in that browser only. A stored value is now ignored and
 // replaced by the correct endpoint, so a bad leftover can never break the app.
-var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrC3AvlBd4-AMkxVcdpmm_8XZ1kPB5PVaamtE2OEFOHz0VrF2jchElQGz60Ra3UuN4MrvxoY8Rv2ZbpNmAu9cSvPB669e2zqsLtjXicRr5jP-s1r_vUUURVNvllMNvkB6m1093Kp_YwZExvMK0BhSUS4-6e-_o5WaLzMX-LQWdW9_sqqW5mGs3FPYzEMgRTwg9HR-7";
+var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrC3TxuEy5jQ4YnTSBWD07RrnCuJBQNmTr6XP7DqL5Trentb7kUILEk4FwuS8FvL_dMiaZBswZBibNe92XRauj4ggPh63Xz3BJLrp2YVydEKzWmrSPa7HinndtqXQVN5aXoC86AOmSebUTjTverZgg9Y1giCQ2aVe0XV756NIR2KJDW2xFDMaVGu5LVCIy3mkPxRts";
 try {
   if (localStorage.getItem("tt_api") !== null && localStorage.getItem("tt_api") !== API) {
     localStorage.setItem("tt_api", API);
@@ -1940,17 +1940,10 @@ function rewardsView(){
   $("main").innerHTML = head("Rewards", "Loading your secure points balance...") + "<div class='card'><div class='empty'>Loading rewards...</div></div>";
   rewardsLoad("");
 }
-function rewardWaitForCredit(beforeBalance, tries){
-  return api("rewards.balance").then(function(d){
-    if (Number(d.balance || 0) >= beforeBalance + 500 || tries <= 0) { return d; }
-    return new Promise(function(resolve){ setTimeout(resolve, 1000); }).then(function(){ return rewardWaitForCredit(beforeBalance, tries - 1); });
-  });
-}
 function rewardAdWatch(){
   if (REWARD_BUSY) { return; }
   if (typeof window.show_12170269 !== "function") { toast("Monetag is still loading. Please try again in a moment.", "err"); return; }
   REWARD_BUSY = true;
-  var beforeBalance = Number((REWARD_DATA || {}).balance || 0);
   var ymid = uniqueActionId("rwd");
   if ($("rewardWatch")) { $("rewardWatch").disabled = true; }
   if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Preparing your ad session...</div>"; }
@@ -1958,24 +1951,27 @@ function rewardAdWatch(){
     if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Advertisement loading. Please finish watching the ad.</div>"; }
     return window.show_12170269({ymid: ymid, requestVar: "rewards_page"});
   }).then(function(event){
-    if (event && event.reward_event_type === "valued") {
-      alert("Congratulations! You earned 500 points.");
-      if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Ad completed! Updating your verified points balance...</div>"; }
-      rewardWaitForCredit(beforeBalance, 5).then(function(d){
+    if (event && event.reward_event_type === "valued" && event.event_type === "impression") {
+      return api("rewards.credit", {
+        ymid: ymid,
+        event_type: event.event_type,
+        reward_event_type: event.reward_event_type
+      }).then(function(d){
         REWARD_BUSY = false;
-        var credited = Number(d.balance || 0) >= beforeBalance + 500;
-        rewardsRender(d, credited ? "Success! 500 points have been added to your balance." : "Your ad was valued. Monetag's secure credit confirmation is still processing; tap Refresh Balance shortly.");
-      }).catch(function(){
-        REWARD_BUSY = false;
-        rewardsLoad("Your ad was valued, but the balance could not be refreshed. Please tap Refresh Balance.");
+        if (d && (d.credited || d.duplicate)) {
+          alert("Congratulations! 500 points have been added to your balance.");
+          rewardsLoad("Success! Your 500 points have been added immediately.");
+        } else {
+          rewardsLoad("The ad was valued, but the reward could not be confirmed. Please refresh your balance.");
+        }
       });
     } else {
       REWARD_BUSY = false;
       rewardsLoad("This ad was not valued. No points were added.");
     }
-  }).catch(function(){
+  }).catch(function(e){
     REWARD_BUSY = false;
-    rewardsLoad("The ad failed to load or could not be verified.");
+    rewardsLoad("The ad failed to load or the reward could not be credited: " + (e && e.message ? e.message : "Please try again."));
   });
 }
 
