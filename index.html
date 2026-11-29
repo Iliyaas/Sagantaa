@@ -311,7 +311,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 // localStorage; a stale or mistyped value there made EVERY request fail with a
 // connection error, in that browser only. A stored value is now ignored and
 // replaced by the correct endpoint, so a bad leftover can never break the app.
-var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrC2NnU94DxWzvyqaz_uQNqlN_2TIegeF8vkog5XtzTwZk82ZPonGuXS9jEsLuQwTZ5wHFEV2QZBst3HqioQMfXMVZr8nUQvWoatl_hEZQaoFx289rviF9NELpK1yjl-fjjWz6lnW_N9WrwzOHYrWC2Ty58K6Df2_ABCFfSrph1uMhwxzv7S5oTItk_T7itjUaP-w-";
+var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrC3AvlBd4-AMkxVcdpmm_8XZ1kPB5PVaamtE2OEFOHz0VrF2jchElQGz60Ra3UuN4MrvxoY8Rv2ZbpNmAu9cSvPB669e2zqsLtjXicRr5jP-s1r_vUUURVNvllMNvkB6m1093Kp_YwZExvMK0BhSUS4-6e-_o5WaLzMX-LQWdW9_sqqW5mGs3FPYzEMgRTwg9HR-7";
 try {
   if (localStorage.getItem("tt_api") !== null && localStorage.getItem("tt_api") !== API) {
     localStorage.setItem("tt_api", API);
@@ -1943,7 +1943,7 @@ function rewardsView(){
 function rewardWaitForCredit(beforeBalance, tries){
   return api("rewards.balance").then(function(d){
     if (Number(d.balance || 0) >= beforeBalance + 500 || tries <= 0) { return d; }
-    return new Promise(function(resolve){ setTimeout(resolve, 2000); }).then(function(){ return rewardWaitForCredit(beforeBalance, tries - 1); });
+    return new Promise(function(resolve){ setTimeout(resolve, 1000); }).then(function(){ return rewardWaitForCredit(beforeBalance, tries - 1); });
   });
 }
 function rewardAdWatch(){
@@ -1955,19 +1955,19 @@ function rewardAdWatch(){
   if ($("rewardWatch")) { $("rewardWatch").disabled = true; }
   if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Preparing your ad session...</div>"; }
   api("rewards.prepare", {ymid: ymid}).then(function(){
-    if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Advertisement loading. Watch until Monetag confirms the event.</div>"; }
+    if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Advertisement loading. Please finish watching the ad.</div>"; }
     return window.show_12170269({ymid: ymid, requestVar: "rewards_page"});
   }).then(function(event){
     if (event && event.reward_event_type === "valued") {
-      alert("You have seen an ad!");
-      if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Waiting for Monetag's secure server confirmation...</div>"; }
-      rewardWaitForCredit(beforeBalance, 15).then(function(d){
+      alert("Congratulations! You earned 500 points.");
+      if ($("rewardStatus")) { $("rewardStatus").innerHTML = "<div class='muted'>Ad completed! Updating your verified points balance...</div>"; }
+      rewardWaitForCredit(beforeBalance, 5).then(function(d){
         REWARD_BUSY = false;
         var credited = Number(d.balance || 0) >= beforeBalance + 500;
-        rewardsRender(d, credited ? "Success! 500 points were credited." : "Monetag's postback is still processing. Refresh your balance shortly.");
+        rewardsRender(d, credited ? "Success! 500 points have been added to your balance." : "Your ad was valued. Monetag's secure credit confirmation is still processing; tap Refresh Balance shortly.");
       }).catch(function(){
         REWARD_BUSY = false;
-        rewardsLoad("The balance could not be refreshed. Please try again.");
+        rewardsLoad("Your ad was valued, but the balance could not be refreshed. Please tap Refresh Balance.");
       });
     } else {
       REWARD_BUSY = false;
