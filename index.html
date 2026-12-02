@@ -295,7 +295,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 </div>
 <div id="app" style="display:none">
   <aside id="side">
-    <div class="brand"><div class="logo">&#128197;</div><div><b id="brandName">My School</b><small id="brandUser">Telegram user</small></div></div>
+    <div class="brand"><div class="logo">&#128197;</div><div style="min-width:0;flex:1"><b id="brandName">My School</b><small id="brandUser">Telegram user</small></div><label style="width:126px;flex:0 0 126px;margin:0"><select id="languageSelectTop" aria-label="Application language" style="width:100%;padding:7px 6px;font-size:12px"><option value="en">🇬🇧 English</option><option value="om">🇪🇹 Afaan Oromoo</option><option value="am">🇪🇹 አማርኛ</option></select></label></div>
     <nav class="navi" id="nav"></nav>
   </aside>
   <main id="main"></main>
@@ -311,7 +311,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 // localStorage; a stale or mistyped value there made EVERY request fail with a
 // connection error, in that browser only. A stored value is now ignored and
 // replaced by the correct endpoint, so a bad leftover can never break the app.
-var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrC3TxuEy5jQ4YnTSBWD07RrnCuJBQNmTr6XP7DqL5Trentb7kUILEk4FwuS8FvL_dMiaZBswZBibNe92XRauj4ggPh63Xz3BJLrp2YVydEKzWmrSPa7HinndtqXQVN5aXoC86AOmSebUTjTverZgg9Y1giCQ2aVe0XV756NIR2KJDW2xFDMaVGu5LVCIy3mkPxRts";
+var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrEETXkJckHOfasp5RVimI-Bxkthf028XVquEwP1HXfi4tlKv0TQZOcWPd0JvQN_4qQe3A_t7uEUHZ5AVX3l22Iyp6tWrkXUSWfELkWOuRditAj4ddtF3Jef68cGqH1G-FSOTkI-XAO2XhK3eVGkninpxKdixP_o30cG6YVW9ZlMm7TJE3mzlf2IixwXYHsx_Yvx9U";
 try {
   if (localStorage.getItem("tt_api") !== null && localStorage.getItem("tt_api") !== API) {
     localStorage.setItem("tt_api", API);
@@ -341,6 +341,60 @@ function tgUser(){
   return null;
 }
 
+var CURRENT_LANG = "en";
+var LANG_PREF_READY = false;
+function detectTelegramLanguage(){
+  var tu = tgUser() || {};
+  var code = String(tu.language_code || "").toLowerCase();
+  if (code === "om" || code.indexOf("om-") === 0) { return "om"; }
+  if (code === "am" || code.indexOf("am-") === 0) { return "am"; }
+  return "en";
+}
+function syncLanguageSelectors(){
+  var ids = ["languageSelectTop", "languageSelectSettings"];
+  for (var i = 0; i < ids.length; i++) {
+    var el = document.getElementById(ids[i]);
+    if (el) {
+      el.value = CURRENT_LANG;
+      if (!el.getAttribute("data-lang-bound")) {
+        el.setAttribute("data-lang-bound", "1");
+        el.addEventListener("change", function(){
+          var chosen = String(this.value || "en");
+          if (["en", "om", "am"].indexOf(chosen) < 0) { chosen = "en"; }
+          var previous = CURRENT_LANG;
+          CURRENT_LANG = chosen;
+          syncLanguageSelectors();
+          api("language.set", {language: chosen}).then(function(){
+            toast("Language preference saved.", "ok");
+            // The preference is stored per verified Telegram ID. UI translation
+            // dictionaries are applied by the multilingual rendering layer.
+            if (typeof applyTranslations === "function") { applyTranslations(); }
+          }).catch(function(e){
+            CURRENT_LANG = previous;
+            syncLanguageSelectors();
+            fail(e);
+          });
+        });
+      }
+    }
+  }
+}
+function loadLanguagePreference(){
+  CURRENT_LANG = detectTelegramLanguage();
+  syncLanguageSelectors();
+  return api("language.get").then(function(d){
+    var lang = String((d || {}).language || "en");
+    CURRENT_LANG = ["en", "om", "am"].indexOf(lang) >= 0 ? lang : "en";
+    LANG_PREF_READY = true;
+    syncLanguageSelectors();
+    if (typeof applyTranslations === "function") { applyTranslations(); }
+    return CURRENT_LANG;
+  }).catch(function(){
+    LANG_PREF_READY = true;
+    syncLanguageSelectors();
+    return CURRENT_LANG;
+  });
+}
 function $(id){ return document.getElementById(id); }
 function esc(v){
   if (v === null || v === undefined) { return ""; }
@@ -518,7 +572,7 @@ function boot(){
     return;
   }
   splash(true);
-  api("state").then(function(d){
+  loadLanguagePreference().then(function(){ return api("state"); }).then(function(d){
     splash(false);
     applyState(d);
     if (needsSchool(d)) {
@@ -665,6 +719,7 @@ var NAV = [
   {id: "export", ic: "\u2913", label: "Export"},
   {id: "print", ic: "\u2316", label: "Print School Timetable"},
   {id: "rewards", ic: "\u2605", label: "Rewards"},
+  {id: "help", ic: "\u2139", label: "Help & Tutorials"},
   {id: "school", ic: "\u2691", label: "Settings"}
 ];
 var MNAV = [
@@ -677,7 +732,7 @@ var MNAV = [
 function navAllowed(v){
   // Teachers and students never see school management pages.
   if (canWrite()) { return true; }
-  var readOnly = ["dash", "timetable", "export", "menu", "rewards"];
+  var readOnly = ["dash", "timetable", "export", "menu", "rewards", "help"];
   if (isSuper()) { readOnly.push("admins"); }
   return readOnly.indexOf(v) >= 0;
 }
@@ -696,7 +751,7 @@ function drawNav(){
     links[j].onclick = function(){ go(this.getAttribute("data-go")); };
   }
   var mh = "";
-  var tail = ["subjects", "rooms", "periods", "settings", "curriculum", "generate", "timetable", "conflicts", "export", "school", "admins", "rewards", "menu"];
+  var tail = ["subjects", "rooms", "periods", "settings", "curriculum", "generate", "timetable", "conflicts", "export", "school", "admins", "rewards", "help", "menu"];
   for (var m = 0; m < MNAV.length; m++) {
     var mn = MNAV[m];
     if (mn.id !== "menu" && !navAllowed(mn.id)) { continue; }
@@ -731,6 +786,7 @@ function menuView(){
     {v: "conflicts", l: "Conflicts", d: "Teacher and room clashes"},
     {v: "export", l: "Export", d: "PDF, Excel, CSV"},
     {v: "rewards", l: "Rewards", d: "Watch Monetag ads and earn points for PDF downloads"},
+    {v: "help", l: "Help & Tutorials", d: "Step-by-step guides, video tutorials and FAQs"},
     {v: "school", l: "Settings", d: "School name, periods, conflicts, administrators"}
   ];
   var h = head("All pages", (S.school.name || "My School") + " - " + ((S.me || {}).name || "") + ", " + roleLabel());
@@ -757,6 +813,96 @@ function menuView(){
     gs[j].onkeydown = function(ev){ if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(this.getAttribute("data-go3")); } };
   }
   }
+function helpView(){
+  var videos = [
+    {title:"Getting started with Sagantaa Barnootaa", desc:"Learn how to open the Mini App and create your school's workspace.", q:"Sagantaa Barnootaa Smart School Timetable Generator getting started"},
+    {title:"Adding school information and setting periods", desc:"Set your school name, working days, periods and school hours.", q:"school timetable generator add school information set periods"},
+    {title:"Adding teachers, classes and subjects", desc:"Prepare the basic information needed before generating a timetable.", q:"school timetable generator add teachers classes subjects"},
+    {title:"Setting weekly subject periods", desc:"Enter the weekly lesson requirements for each class and subject.", q:"school timetable curriculum weekly subject periods"},
+    {title:"Generating and understanding a timetable", desc:"Generate a weekly schedule and understand the timetable results.", q:"school timetable generator generate weekly timetable"},
+    {title:"Printing and exporting the whole-school timetable", desc:"Prepare a whole-school timetable and export PDF or spreadsheet files.", q:"school whole school timetable export PDF Excel"},
+    {title:"Rewards points and PDF delivery", desc:"Learn how rewarded ads earn points and how points can be used for PDF services.", q:"Sagantaa Barnootaa rewards points PDF"}
+  ];
+  var h = head("Help & Tutorials", "Guides, video learning and answers to common questions",
+    "<button class='ghost' id='helpBack'>Back to Dashboard</button>");
+  h += "<div class='card'><h2>Welcome to Sagantaa Barnootaa</h2><p class='muted'>Sagantaa Barnootaa helps schools organize teachers, classes, subjects and weekly lessons, generate timetables, and export or deliver timetable PDFs. Your Telegram account is your sign-in; your school's workspace remains separate from other schools.</p><label class='f'><span>Search help articles</span><input id='helpSearch' type='search' placeholder='Search teachers, classes, PDF, rewards...'></label><div class='note'>Choose a guide below or search for a topic. Use the Back button to return to your dashboard.</div></div>";
+  var groups = [
+    {title:"A. Getting Started",items:[
+      ["Open the application","Open the bot in Telegram and tap the Open App button. The Mini App runs inside Telegram and uses your Telegram account as your identity."],
+      ["Create your school workspace","On first use, choose Create My School. Enter your school name, location, academic year, school days, periods per day and school hours, then create your school. No separate password is required."]
+    ]},
+    {title:"B. School Management Guides",items:[
+      ["Add school information","Open Settings to review your school name, academic year, working days, periods and school hours."],
+      ["Add teachers","Open Teachers, choose Add, enter each teacher's full name and optional details, and select the subjects they teach."],
+      ["Create classes and sections","Open Classes and add each grade/class. Add sections where needed and enter the class details."],
+      ["Add subjects","Open Subjects and add each subject. You can also set a short code and display colour."],
+      ["Set weekly subject periods","Open Curriculum, choose a class or section, and enter how many periods each subject needs per week. Assign the appropriate teacher."]
+    ]},
+    {title:"C. Timetable Generation Guides",items:[
+      ["Generate a timetable","Complete school settings, teachers, classes, subjects and curriculum first. Open Generate Timetable, review the settings and start generation. Wait for the result to finish."],
+      ["Understand timetable results","Open View Timetable to inspect lessons by day and period. Select a lesson to view its subject, teacher, classroom and time."],
+      ["Correct scheduling problems","Open Conflicts to review teacher or room clashes. Check teacher availability, assigned subjects, weekly lesson requirements and available periods. Edit or move a lesson from the timetable when appropriate, then review conflicts again."],
+      ["Print the whole-school timetable","Open Print School Timetable to view the combined school schedule. Use the print controls to print or save it as a PDF."]
+    ]},
+    {title:"D. PDF and Export Guides",items:[
+      ["Download a PDF","Open Export and select the available PDF export option. Follow the on-screen instructions. If a points requirement is shown, check your Rewards balance first."],
+      ["Send a PDF through Telegram","Use the PDF delivery option in the app. Confirm the requested delivery and any points requirement. The generated PDF is delivered to your Telegram chat when the operation completes."],
+      ["Other export formats","Open Export to review the formats currently available, such as PDF, Excel or CSV. Export only the school information you are authorized to access."]
+    ]},
+    {title:"E. Rewards and Points Guides",items:[
+      ["Watch rewarded advertisements","Open Rewards and start an available rewarded advertisement. Allow the advertisement to complete and wait for the in-app success confirmation."],
+      ["Earn points","A successfully completed valued advertisement adds 500 points. The current daily allowance is up to 10 rewarded ads (up to 5,000 points per day)."],
+      ["Check your balance","Open Rewards to see your current points balance and reward activity. If the balance does not update, refresh the page and check the reward status before watching another ad."],
+      ["Use points for PDF services","When downloading or sending a PDF, the app displays the points cost if points are required. Your unused balance remains available for later use."]
+    ]}
+  ];
+  for (var g=0; g<groups.length; g++){
+    h += "<div class='card'><h2>"+groups[g].title+"</h2>";
+    for (var a=0; a<groups[g].items.length; a++){
+      var item=groups[g].items[a];
+      var key=(groups[g].title+" "+item[0]+" "+item[1]).toLowerCase();
+      h += "<details class='help-item' data-search='"+esc(key)+"' style='border-top:1px solid var(--line);padding:11px 0'><summary style='cursor:pointer;font-weight:650'>"+esc(item[0])+"</summary><p class='muted' style='margin:8px 0 0 0'>"+esc(item[1])+"</p></details>";
+    }
+    h += "</div>";
+  }
+  h += "<div class='card'><h2>F. YouTube Video Tutorials</h2><p class='muted'>Tap Watch Video to open YouTube results for the selected topic. These are topic-specific YouTube search links, not verified individual video uploads. Exact video thumbnails and direct video links can be added when you provide your tutorial URLs.</p><div class='row'>";
+  for (var v=0; v<videos.length; v++){
+    var vid=videos[v];
+    var url="https://www.youtube.com/results?search_query="+encodeURIComponent(vid.q);
+    h += "<div class='help-item' data-search='"+esc((vid.title+" "+vid.desc).toLowerCase())+"' style='background:#141d2d;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px'><a href='"+url+"' target='_blank' rel='noopener' style='text-decoration:none;color:inherit'><div style='height:104px;background:linear-gradient(135deg,#17345a,#35285f);display:flex;align-items:center;justify-content:center;font-size:34px' aria-label='Video tutorial thumbnail'>▶</div></a><div style='padding:11px'><b style='display:block;margin-bottom:5px'>"+esc(vid.title)+"</b><p class='muted' style='font-size:12px;margin:0 0 10px'>"+esc(vid.desc)+"</p><a href='"+url+"' target='_blank' rel='noopener'><button class='sm primary' type='button'>▶ Watch Video</button></a></div></div>";
+  }
+  h += "</div></div>";
+  var faqs=[
+    ["Why are some lessons missing after generation?","Check the curriculum weekly periods, teacher assignments, teacher availability, school days and available teaching periods. A lesson may remain unplaced when the requirements cannot fit without a scheduling conflict. Review the generation result and Conflicts page."],
+    ["Why does a teacher appear more than once at the same time?","Review the Conflicts page and the teacher assignments for the affected lessons. Edit the conflicting lesson or correct the teacher assignment, then regenerate or recheck the timetable."],
+    ["How can I check teacher workload?","Review the teacher timetable and workload information available in the timetable or print/export views. Confirm that each teacher's assigned weekly periods match the curriculum."],
+    ["Why can't I download or receive a PDF?","Check your internet connection, confirm the PDF option is available, and check whether points are required. If a points payment was made but delivery did not arrive, do not repeat the payment immediately; contact the bot administrator with the approximate time and Telegram account."],
+    ["Why did my rewards balance not increase?","Only a successfully completed valued ad is eligible. Return to Rewards and refresh the balance. If it remains unchanged, contact support with the approximate time; avoid repeatedly watching the same ad."],
+    ["The advertisement closed or did not finish. Will I get points?","An ad that closes before its completion signal may not qualify. Reopen Rewards and try another available ad only after checking your balance and reward status."],
+    ["How do I access my account and school data?","Open the Mini App from the Telegram bot. Telegram provides your identity automatically. Your account can access only the school workspace and permissions associated with it."],
+    ["Can I use the app on a phone?","Yes. Open it in the Telegram mobile app. The interface is designed to adapt to mobile screens; keep Telegram and your internet connection active while generating or exporting."]
+  ];
+  h += "<div class='card'><h2>G. Frequently Asked Questions</h2>";
+  for (var f=0; f<faqs.length; f++){
+    var fq=faqs[f];
+    h += "<details class='help-item' data-search='"+esc((fq[0]+" "+fq[1]).toLowerCase())+"' style='border-top:1px solid var(--line);padding:11px 0'><summary style='cursor:pointer;font-weight:650'>"+esc(fq[0])+"</summary><p class='muted' style='margin:8px 0 0 0'>"+esc(fq[1])+"</p></details>";
+  }
+  h += "</div><div class='card'><h2>Still need help?</h2><p class='muted'>If a feature is not working, note the page, the action you took and the exact error message, then contact the bot administrator.</p><button class='primary' id='helpHome'>Back to Dashboard</button></div>";
+  $("main").innerHTML=h;
+  if ($("helpBack")) { $("helpBack").onclick=function(){go("dash");}; }
+  if ($("helpHome")) { $("helpHome").onclick=function(){go("dash");}; }
+  if ($("helpSearch")) {
+    $("helpSearch").oninput=function(){
+      var q=this.value.toLowerCase().trim();
+      var els=$("main").querySelectorAll(".help-item");
+      for(var z=0;z<els.length;z++){
+        var hay=String(els[z].getAttribute("data-search")||"");
+        els[z].style.display=(q===""||hay.indexOf(q)>=0)?"":"none";
+      }
+    };
+  }
+}
+
 function go(v){
   VIEW = v;
   drawNav();
@@ -774,6 +920,7 @@ function go(v){
   else if (v === "export") { expView(); }
   else if (v === "print") { printView(); }
   else if (v === "rewards") { rewardsView(); }
+  else if (v === "help") { helpView(); }
   else if (v === "admins") { admView(); }
   bindTabs();
 }
@@ -1183,6 +1330,7 @@ var TT_SECTION = "";
 function settingsView(){
   var rd = isWrite() ? "" : " disabled";
   var h = tabsHTML("school") + head("Settings", "School name, logo, school week and periods");
+  h = h + "<div class='card'><h2>Application language</h2><div class='muted' style='font-size:12.5px;margin-bottom:10px'>Choose the language used by your account.</div><label class='f'><span>Language</span><select id='languageSelectSettings'><option value='en'>🇬🇧 English</option><option value='om'>🇪🇹 Afaan Oromoo</option><option value='am'>🇪🇹 አማርኛ</option></select></label></div>";
   h = h + "<div class='card'><h2>School name and logo</h2>";
   h = h + "<div style='display:flex;align-items:center;gap:12px;margin-bottom:12px'>" + logoSVG("big") + "<div class='muted' style='font-size:12.5px'>This logo appears in the app header and on every page.</div></div>";
   h = h + "<label class='f'><span>School name</span><input id='scName' value='" + esc(S.school.name) + "' maxlength='80'" + rd + "></label>";
@@ -1214,6 +1362,7 @@ function settingsView(){
   h = h + "</div>";
   if (isWrite()) { h = h + "<button class='primary' id='btnSaveSc'>Save settings</button>"; }
   $("main").innerHTML = h;
+  syncLanguageSelectors();
   PERIODS = [];
   drawPeriods();
   if ($("btnAddPer")) {
@@ -5013,6 +5162,7 @@ document.addEventListener("DOMContentLoaded", function(){
     } catch (e) {}
   }
   // The dashboard opens immediately: no login, no registration.
+  syncLanguageSelectors();
   boot();
   // Telegram may deliver initData a moment after the page loads.
   if (!readInitData()) {
