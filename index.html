@@ -311,7 +311,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 // localStorage; a stale or mistyped value there made EVERY request fail with a
 // connection error, in that browser only. A stored value is now ignored and
 // replaced by the correct endpoint, so a bad leftover can never break the app.
-var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrEETXkJckHOfasp5RVimI-Bxkthf028XVquEwP1HXfi4tlKv0TQZOcWPd0JvQN_4qQe3A_t7uEUHZ5AVX3l22Iyp6tWrkXUSWfELkWOuRditAj4ddtF3Jef68cGqH1G-FSOTkI-XAO2XhK3eVGkninpxKdixP_o30cG6YVW9ZlMm7TJE3mzlf2IixwXYHsx_Yvx9U";
+var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrEHPqiy6H9bP97Ivg4rT_pvBknVTUWJZH5MgABsgBrKKgx6iS5-AfFX3r1Lz0qyqqkxxeu4LWsAf4mKqLLUMhlBRrRtwpmhZHuu4OJ19DYAZ_uJSdst12vyxTuSvbC0r7x4TeuLjYkbOhnPfY9vPfzRzm_MM0WEp_ywgfhBqzWGkjoBXjEEaXmn79uwUd08G6pQ0g";
 try {
   if (localStorage.getItem("tt_api") !== null && localStorage.getItem("tt_api") !== API) {
     localStorage.setItem("tt_api", API);
@@ -889,6 +889,30 @@ function helpView(){
   }
   h += "</div><div class='card'><h2>Still need help?</h2><p class='muted'>If a feature is not working, note the page, the action you took and the exact error message, then contact the bot administrator.</p><button class='primary' id='helpHome'>Back to Dashboard</button></div>";
   $("main").innerHTML=h;
+  api("tutorial.list").then(function(td){
+    var rows=td.tutorials||[], cats=td.categories||[];
+    var extra="<div class='card' id='dynamicTutorials'><h2>Video Tutorials</h2>";
+    if(td.is_owner){extra+="<div style='margin-bottom:12px'><button class='primary' id='openTutorialOwner'>Owner Dashboard · Manage Tutorials</button></div>";}
+    if(!rows.length){extra+="<p class='muted'>New video tutorials will appear here.</p>";}
+    rows.sort(function(a,b){return (a.order||0)-(b.order||0);});
+    for(var q=0;q<rows.length;q++){
+      var tr=rows[q], title=tutorialText(tr,"titles")||"Tutorial";
+      var desc=tutorialText(tr,"descriptions");
+      var catName="";
+      for(var ci=0;ci<cats.length;ci++){if(cats[ci].id===tr.category_id){catName=tutorialText(cats[ci],"names");break;}}
+      var thumb=tr.thumbnail||("https://img.youtube.com/vi/"+tr.video_id+"/hqdefault.jpg");
+      extra+="<div style='border-top:1px solid var(--line);padding:12px 0'><div class='muted' style='font-size:11px'>"+esc(catName)+"</div><b>"+esc(title)+"</b><p class='muted' style='font-size:12px'>"+esc(desc)+"</p><img src='"+esc(thumb)+"' alt='Video thumbnail' style='width:100%;max-width:360px;border-radius:10px;display:block;margin:8px 0'><div class='row'><button class='sm primary' data-tplay='"+esc(tr.id)+"' data-vid='"+esc(tr.video_id)+"'>▶ Play video</button><a href='"+esc(tr.youtube_url)+"' target='_blank' rel='noopener'><button class='sm'>Open on YouTube</button></a></div><div id='tplayer_"+esc(tr.id)+"'></div></div>";
+    }
+    extra+="</div>";
+    $("main").insertAdjacentHTML("beforeend",extra);
+    if($("openTutorialOwner")){$("openTutorialOwner").onclick=tutorialAdminView;}
+    var pb=$("main").querySelectorAll("[data-tplay]");
+    for(var pi=0;pi<pb.length;pi++){pb[pi].onclick=function(){
+      var tid=this.getAttribute("data-tplay"), vid=this.getAttribute("data-vid"), box=$("tplayer_"+tid);
+      box.innerHTML="<div style='position:relative;padding-bottom:56.25%;height:0;margin-top:10px'><iframe src='https://www.youtube-nocookie.com/embed/"+encodeURIComponent(vid)+"' title='YouTube tutorial' style='position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px' allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share' allowfullscreen></iframe></div>";
+      api("tutorial.view",{id:tid}).catch(function(){});
+    };}
+  }).catch(function(e){toast("Tutorial videos could not be loaded: "+e.message,"err");});
   if ($("helpBack")) { $("helpBack").onclick=function(){go("dash");}; }
   if ($("helpHome")) { $("helpHome").onclick=function(){go("dash");}; }
   if ($("helpSearch")) {
@@ -901,6 +925,62 @@ function helpView(){
       }
     };
   }
+}
+
+
+function tutorialText(obj, field){
+  var lang = (CURRENT_LANG || "en");
+  var val = (obj && obj[field]) ? obj[field][lang] : "";
+  if (!val && obj && obj[field]) { val = obj[field].en || ""; }
+  return val || "";
+}
+function tutorialAdminView(){
+  api("tutorial.admin.list").then(function(d){
+    var ts=d.tutorials||[], cs=d.categories||[];
+    api("tutorial.stats").then(function(st){
+      var h=head("Owner Dashboard","Manage YouTube tutorials and categories","<button class='ghost' id='tutBack'>Back to Help</button>");
+      h+="<div class='kpis'><div class='kpi'><div class='v'>"+(st.tutorial_count||0)+"</div><div class='l'>Tutorials</div></div><div class='kpi'><div class='v'>"+(st.active_count||0)+"</div><div class='l'>Active</div></div><div class='kpi'><div class='v'>"+(st.category_count||0)+"</div><div class='l'>Categories</div></div><div class='kpi'><div class='v'>"+(st.total_views||0)+"</div><div class='l'>Views</div></div></div>";
+      h+="<div class='card'><div class='row'><button class='primary' id='tutAdd'>+ Add Tutorial</button><button id='catAdd'>+ Add Category</button></div></div><div class='card'><h2>Manage Tutorials</h2>";
+      if(!ts.length){h+="<div class='empty'>No tutorials yet. Tap Add Tutorial to add your first YouTube video.</div>";}
+      for(var i=0;i<ts.length;i++){var t=ts[i];h+="<div style='padding:12px 0;border-top:1px solid var(--line)'><b>"+esc(t.titles&&t.titles.en||"Untitled")+"</b><div class='muted' style='font-size:12px'>"+esc(t.youtube_url||"")+" · "+(t.active?"Active":"Inactive")+" · "+(st.views&&st.views[t.id]||0)+" views</div><div class='row' style='margin-top:8px'><button class='sm' data-tedit='"+esc(t.id)+"'>Edit</button><button class='sm bad' data-tdel='"+esc(t.id)+"'>Delete</button></div></div>";}
+      h+="</div><div class='card'><h2>Manage Categories</h2>";
+      for(var c=0;c<cs.length;c++){h+="<div style='padding:8px 0;border-top:1px solid var(--line)'><b>"+esc(cs[c].names&&cs[c].names.en||"")+"</b><button class='sm bad' style='float:right' data-cdel='"+esc(cs[c].id)+"'>Delete</button></div>";}
+      h+="</div><div class='card'><button class='ghost' id='tutBack2'>Back to Help & Tutorials</button></div>";
+      $("main").innerHTML=h;
+      function back(){go("help");}
+      $("tutBack").onclick=back;$("tutBack2").onclick=back;
+      $("tutAdd").onclick=function(){tutorialEditForm(null);};
+      $("catAdd").onclick=function(){tutorialCategoryForm(null);};
+      var es=$("main").querySelectorAll("[data-tedit]");
+      for(var e=0;e<es.length;e++){es[e].onclick=function(){var tid=this.getAttribute("data-tedit");for(var z=0;z<ts.length;z++){if(ts[z].id===tid){tutorialEditForm(ts[z]);break;}}};}
+      var ds=$("main").querySelectorAll("[data-tdel]");
+      for(var j=0;j<ds.length;j++){ds[j].onclick=function(){var tid=this.getAttribute("data-tdel");if(confirm("Delete this tutorial permanently?")){api("tutorial.delete",{id:tid}).then(tutorialAdminView).catch(fail);}};}
+      var cds=$("main").querySelectorAll("[data-cdel]");
+      for(var k=0;k<cds.length;k++){cds[k].onclick=function(){var cid=this.getAttribute("data-cdel");if(confirm("Delete this category? It must not contain tutorials.")){api("tutorial.category.delete",{id:cid}).then(tutorialAdminView).catch(fail);}};}
+    }).catch(fail);
+  }).catch(fail);
+}
+function tutorialEditForm(row){
+  var t=row||{}, titles=t.titles||{}, desc=t.descriptions||{};
+  var url=prompt("YouTube video URL:",t.youtube_url||"");if(url===null){return;}
+  var en=prompt("Tutorial title — English:",titles.en||"");if(en===null){return;}
+  var om=prompt("Tutorial title — Afaan Oromoo:",titles.om||"");if(om===null){return;}
+  var am=prompt("Tutorial title — Amharic:",titles.am||"");if(am===null){return;}
+  var den=prompt("Description — English:",desc.en||"");if(den===null){return;}
+  var dom=prompt("Description — Afaan Oromoo:",desc.om||"");if(dom===null){return;}
+  var dam=prompt("Description — Amharic:",desc.am||"");if(dam===null){return;}
+  var cat=prompt("Category ID (leave blank for none):",t.category_id||"");if(cat===null){return;}
+  var thumb=prompt("Custom thumbnail URL (optional):",t.thumbnail||"");if(thumb===null){return;}
+  var active=prompt("Active? Enter yes or no:",t.active===false?"no":"yes");if(active===null){return;}
+  var order=prompt("Display order (number):",String(t.order||0));if(order===null){return;}
+  api("tutorial.save",{tutorial:{id:t.id||"",youtube_url:url,titles:{en:en,om:om,am:am},descriptions:{en:den,om:dom,am:dam},category_id:cat,thumbnail:thumb,active:active.toLowerCase()!=="no",order:parseInt(order,10)||0}}).then(tutorialAdminView).catch(fail);
+}
+function tutorialCategoryForm(row){
+  var names=(row||{}).names||{};
+  var en=prompt("Category name — English:",names.en||"");if(en===null){return;}
+  var om=prompt("Category name — Afaan Oromoo:",names.om||"");if(om===null){return;}
+  var am=prompt("Category name — Amharic:",names.am||"");if(am===null){return;}
+  api("tutorial.category.save",{category:{id:(row||{}).id||"",names:{en:en,om:om,am:am}}}).then(tutorialAdminView).catch(fail);
 }
 
 function go(v){
