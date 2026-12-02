@@ -311,7 +311,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 // localStorage; a stale or mistyped value there made EVERY request fail with a
 // connection error, in that browser only. A stored value is now ignored and
 // replaced by the correct endpoint, so a bad leftover can never break the app.
-var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrEHPqiy6H9bP97Ivg4rT_pvBknVTUWJZH5MgABsgBrKKgx6iS5-AfFX3r1Lz0qyqqkxxeu4LWsAf4mKqLLUMhlBRrRtwpmhZHuu4OJ19DYAZ_uJSdst12vyxTuSvbC0r7x4TeuLjYkbOhnPfY9vPfzRzm_MM0WEp_ywgfhBqzWGkjoBXjEEaXmn79uwUd08G6pQ0g";
+var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrEI-PFew2nc67g2UEPPi4gu0o929ilkyzcAhhBqee2JoCmg4zctySGfzpMceXghSmq2SGmHSjYduREv7Dfj1M5YTLzUjD1bFtP-n_lTr5tfOjguIuyR_z1P82Gn3c_yD04wWDVmL5TVIHF4ShcmsnzFYPbZ5GZmHjE8KelhnxJh_6_yp-ZTEZs1hmBovLjk8l5bGl";
 try {
   if (localStorage.getItem("tt_api") !== null && localStorage.getItem("tt_api") !== API) {
     localStorage.setItem("tt_api", API);
@@ -343,6 +343,233 @@ function tgUser(){
 
 var CURRENT_LANG = "en";
 var LANG_PREF_READY = false;
+
+/* Central UI translation dictionary: English is the source language.
+   Each entry is [Afaan Oromoo, Amharic]. Unknown text safely stays in English. */
+var I18N = {
+  "Dashboard":["Gabatee hojii","ዳሽቦርድ"],
+  "Home":["Mana","መነሻ"],
+  "Teachers":["Barsiisota","መምህራን"],
+  "Classes":["Kutaalee","ክፍሎች"],
+  "Subjects":["Barnootaalee","ትምህርቶች"],
+  "Classrooms":["Kutaa barnootaa","የመማሪያ ክፍሎች"],
+  "Periods":["Waytiiwwan","የትምህርት ሰዓታት"],
+  "Curriculum":["Qabiyyee barnootaa","ሥርዓተ ትምህርት"],
+  "Generate Timetable":["Sagantaa qopheessi","የጊዜ ሰሌዳ ፍጠር"],
+  "Generate timetable":["Sagantaa qopheessi","የጊዜ ሰሌዳ ፍጠር"],
+  "View Timetable":["Sagantaa ilaali","የጊዜ ሰሌዳ ተመልከት"],
+  "View timetable":["Sagantaa ilaali","የጊዜ ሰሌዳ ተመልከት"],
+  "Timetable":["Sagantaa barnootaa","የጊዜ ሰሌዳ"],
+  "My timetable":["Sagantaa koo","የእኔ የጊዜ ሰሌዳ"],
+  "Print School Timetable":["Sagantaa mana barumsaa maxxansi","የትምህርት ቤት የጊዜ ሰሌዳ አትም"],
+  "Export":["Ergi","ወደ ውጭ ላክ"],
+  "Rewards":["Badhaasa","ሽልማቶች"],
+  "Help & Tutorials":["Gargaarsa fi Barnoota Viidiyoo","እገዛ እና ቪዲዮ ትምህርቶች"],
+  "Settings":["Qindaa'ina","ቅንብሮች"],
+  "More":["Dabalata","ተጨማሪ"],
+  "All pages":["Fuulota hunda","ሁሉም ገጾች"],
+  "Your account":["Herrega kee","መለያዎ"],
+  "School settings":["Qindaa'ina mana barumsaa","የትምህርት ቤት ቅንብሮች"],
+  "Users and roles":["Fayyadamtootaa fi gahee isaanii","ተጠቃሚዎች እና ሚናዎች"],
+  "Shortcuts":["Karaa gabaabaa","አቋራጮች"],
+  "Setup progress":["Adeemsa qophii","የዝግጅት ሂደት"],
+  "Timetable generation status":["Haala qopheessuu sagantaa","የጊዜ ሰሌዳ ማመንጨት ሁኔታ"],
+  "Scheduled lessons":["Barnoota sagantaa keessa jiru","በጊዜ ሰሌዳ የተመደቡ ትምህርቶች"],
+  "My lessons":["Barnoota koo","የእኔ ትምህርቶች"],
+  "Conflicts":["Waldhabdee","ግጭቶች"],
+  "Open":["Bani","ክፈት"],
+  "Back":["Duubatti","ተመለስ"],
+  "Back to Dashboard":["Gara Gabatee hojii deebi'i","ወደ ዳሽቦርድ ተመለስ"],
+  "Back to Help":["Gara Gargaarsaatti deebi'i","ወደ እገዛ ተመለስ"],
+  "Save":["Olkaa'i","አስቀምጥ"],
+  "Cancel":["Dhiisi","ሰርዝ"],
+  "Delete":["Haqi","ሰርዝ"],
+  "Edit":["Gulaali","አርትዕ"],
+  "Add":["Dabali","ጨምር"],
+  "+ Add class":["+ Kutaa dabali","+ ክፍል ጨምር"],
+  "+ Add section":["+ Kutaa xiqqaa dabali","+ ንዑስ ክፍል ጨምር"],
+  "Add teacher":["Barsiisaa dabali","መምህር ጨምር"],
+  "Add subject":["Barnoota dabali","ትምህርት ጨምር"],
+  "No classes yet.":["Ammaaf kutaan hin jiru።","እስካሁን ክፍሎች የሉም።"],
+  "No sections yet.":["Ammaaf kutaan xiqqaan hin jiru።","እስካሁን ንዑስ ክፍሎች የሉም።"],
+  "Create My School":["Mana barumsaa koo uumi","የእኔን ትምህርት ቤት ፍጠር"],
+  "Language preference saved.":["Filannoon afaanii olkaa'ameera.","የቋንቋ ምርጫ ተቀምጧል።"],
+  "English":["Afaan Ingiliffaa","እንግሊዝኛ"],
+  "Afaan Oromoo":["Afaan Oromoo","ኦሮምኛ"],
+  "Amharic":["Afaan Amaaraa","አማርኛ"],
+  "Working...":["Hojjechaa jira...","በመስራት ላይ..."],
+  "Getting started":["Jalqaba","መጀመር"],
+  "Video Tutorials":["Barnoota Viidiyoo","የቪዲዮ ትምህርቶች"],
+  "Frequently Asked Questions":["Gaaffilee yeroo baay'ee gaafataman","በተደጋጋሚ የሚጠየቁ ጥያቄዎች"],
+  "Still need help?":["Ammas gargaarsa barbaaddaa?","አሁንም እገዛ ይፈልጋሉ?"],
+  "Search help articles":["Barreeffamoota gargaarsaa barbaadi","የእገዛ ጽሑፎችን ፈልግ"],
+  "Watch Video":["Viidiyoo ilaali","ቪዲዮ ተመልከት"],
+  "Play video":["Viidiyoo taphachiisi","ቪዲዮ አጫውት"],
+  "Open on YouTube":["YouTube irratti bani","በYouTube ላይ ክፈት"],
+  "Manage Tutorials":["Barnoota bulchi","ትምህርቶችን አስተዳድር"],
+  "Manage Categories":["Ramaddiiwwan bulchi","ምድቦችን አስተዳድር"],
+  "Tutorials":["Barnoota viidiyoo","ትምህርቶች"],
+  "Active":["Hojii irra jira","ንቁ"],
+  "Inactive":["Hojii irra hin jiru","ንቁ ያልሆነ"],
+  "Views":["Ilaalcha","እይታዎች"],
+  "Add Tutorial":["Barnoota dabali","ትምህርት ጨምር"],
+  "Add Category":["Ramaddii dabali","ምድብ ጨምር"],
+  "Manage YouTube tutorials and categories":["Barnoota YouTube fi ramaddiiwwan bulchi","የYouTube ትምህርቶችን እና ምድቦችን አስተዳድር"],
+  "No tutorials yet.":["Ammaaf barnoonni viidiyoo hin jiru.","እስካሁን የቪዲዮ ትምህርቶች የሉም።"],
+  "Tutorial videos could not be loaded:":["Viidiyoon barnootaa fe'amuu hin dandeenye:","የትምህርት ቪዲዮዎች መጫን አልቻሉም፦"],
+  "Good morning":["Akkam bulte","እንደምን አደሩ"],
+  "Good afternoon":["Akkam ooltan","እንደምን ዋሉ"],
+  "Good evening":["Akkam ooltan","እንደምን አመሹ"],
+  "Not generated yet":["Ammaaf hin qophoofne","እስካሁን አልተፈጠረም"],
+  "Not started - add classes and sections":["Hin jalqabamne - kutaalee fi kutaa xiqqaa dabali","አልተጀመረም - ክፍሎችን እና ንዑስ ክፍሎችን ይጨምሩ"],
+  "Generated - every section is filled, no conflicts":["Qophaa'eera - kutaan hundi guutameera, waldhabdeen hin jiru","ተፈጥሯል - ሁሉም ንዑስ ክፍሎች ተሞልተዋል፣ ግጭት የለም"],
+  "Partly generated":["Gariin qophaa'eera","በከፊል ተፈጥሯል"],
+  "PDF, Excel, CSV":["PDF, Excel, CSV","PDF፣ Excel፣ CSV"],
+  "School days and periods":["Guyyoota mana barumsaa fi waytiiwwan","የትምህርት ቤት ቀናት እና ሰዓታት"],
+  "Generate and edit the timetable":["Sagantaa qopheessii fi gulaali","የጊዜ ሰሌዳውን ፍጠር እና አርትዕ"],
+  "Periods per week per class":["Waytii torbanitti kutaa tokkoof","በሳምንት ለእያንዳንዱ ክፍል የሰዓት ብዛት"],
+  "School name":["Maqaa mana barumsaa","የትምህርት ቤት ስም"],
+  "Academic year":["Bara barnootaa","የትምህርት ዘመን"],
+  "Working days":["Guyyoota hojii","የሥራ ቀናት"],
+  "Periods per day":["Waytii guyyaatti","በቀን የሰዓት ብዛት"],
+  "Full name":["Maqaa guutuu","ሙሉ ስም"],
+  "Name":["Maqaa","ስም"],
+  "Code":["Koodii","ኮድ"],
+  "Students":["Barattoota","ተማሪዎች"],
+  "Section":["Kutaa xiqqaa","ንዑስ ክፍል"],
+  "Subject":["Barnoota","ትምህርት"],
+  "Teacher":["Barsiisaa","መምህር"],
+  "Room":["Kutaa","ክፍል"],
+  "Day":["Guyyaa","ቀን"],
+  "Time":["Yeroo","ሰዓት"],
+  "Search":["Barbaadi","ፈልግ"],
+  "Refresh":["Haaromsi","አድስ"],
+  "Download":["Buusi","አውርድ"],
+  "Print":["Maxxansi","አትም"],
+  "Generate":["Qopheessi","ፍጠር"],
+  "Clear":["Haqi","አጽዳ"],
+  "Confirm":["Mirkaneessi","አረጋግጥ"],
+  "Success":["Milkaa'eera","ተሳክቷል"],
+  "Error":["Dogoggora","ስህተት"],
+  "Points":["Qabxii","ነጥቦች"],
+  "Balance":["Haftee","ቀሪ ሂሳብ"],
+  "Watch ad":["Beeksisa ilaali","ማስታወቂያ ተመልከት"],
+  "Rewards balance":["Haftee badhaasaa","የሽልማት ቀሪ ሂሳብ"],
+  "School name and logo":["Maqaa fi asxaa mana barumsaa","የትምህርት ቤት ስም እና አርማ"],
+  "Application language":["Afaan aplikeeshinii","የመተግበሪያ ቋንቋ"],
+  "Choose the language used by your account.":["Afaan herrega kee irratti fayyadamtu filadhu.","በመለያዎ የሚጠቀሙበትን ቋንቋ ይምረጡ።"],
+  "Language":["Afaan","ቋንቋ"],
+  "Logo symbol (used when no picture is uploaded)":["Mallattoo asxaa (yoo suuraan hin fe'amne)","የአርማ ምልክት (ምስል ካልተጫነ)"],
+  "School week":["Torban mana barumsaa","የትምህርት ቤት ሳምንት"],
+  "School days, one per line, in order":["Guyyoota mana barumsaa, sarara tokko irratti tokkoon","የትምህርት ቤት ቀናት፣ በቅደም ተከተል አንድ በአንድ"],
+  "Periods of one day":["Waytiiwwan guyyaa tokkoo","የአንድ ቀን የትምህርት ሰዓታት"],
+  "Add period":["Waytii dabali","የትምህርት ሰዓት ጨምር"],
+  "Save periods":["Waytiiwwan olkaa'i","የትምህርት ሰዓታትን አስቀምጥ"],
+  "NAME":["MAQAA","ስም"],
+  "START":["JALQABA","መጀመሪያ"],
+  "END":["DHUMA","መጨረሻ"],
+  "Remove this period":["Waytii kana haqi","ይህን የትምህርት ሰዓት አስወግድ"],
+  "Keep at least one period.":["Yoo xiqqaate waytii tokko kaa'i.","ቢያንስ አንድ የትምህርት ሰዓት ያቆዩ።"],
+  "Periods saved":["Waytiiwwan olkaa'amaniiru","የትምህርት ሰዓታት ተቀምጠዋል"],
+  "Generate timetable":["Sagantaa qopheessi","የጊዜ ሰሌዳ ፍጠር"],
+  "Automatic placement with teacher and room conflict checks":["Qindeessa ofumaan taasifamu; waldhabdee barsiisaa fi kutaa sakatta'i","ራስ-ሰር ምደባ ከመምህራን እና ክፍሎች ግጭት ምርመራ ጋር"],
+  "Classes to generate":["Kutaalee qophaa'an","የሚፈጠሩ ክፍሎች"],
+  "Assign a free classroom when the curriculum names none":["Yoo qabiyyeen barnootaa hin ibsine kutaa bilisaa ramadi","ሥርዓተ ትምህርቱ ካልጠቀሰ ነፃ ክፍል መድብ"],
+  "Generating builds a preview only. Nothing is stored until you approve it.":["Qopheessuun dursee agarsiisa qofa uuma. Hanga ati mirkaneessitutti homtuu hin olkaa'amu.","ማመንጨት ቅድመ እይታ ብቻ ይፈጥራል። እስኪያጸድቁት ድረስ ምንም አይቀመጥም።"],
+  "Validate timetable":["Sagantaa mirkaneessi","የጊዜ ሰሌዳውን አረጋግጥ"],
+  "Clear chosen timetables":["Sagantaalee filataman qulqulleessi","የተመረጡ የጊዜ ሰሌዳዎችን አጽዳ"],
+  "Choose at least one class.":["Yoo xiqqaate kutaa tokko filadhu.","ቢያንስ አንድ ክፍል ይምረጡ።"],
+  "Clear timetables":["Sagantaalee qulqulleessi","የጊዜ ሰሌዳዎችን አጽዳ"],
+  "Classes & sections":["Kutaalee fi kutaa xiqqaa","ክፍሎች እና ንዑስ ክፍሎች"],
+  "Tap a class to manage its sections":["Kutaa xiqqaa isaa bulchuuf kutaa tuqi","ንዑስ ክፍሎቹን ለማስተዳደር ክፍሉን ይንኩ"],
+  "Home room":["Kutaa barnootaa","የመማሪያ ክፍል"],
+  "Periods set":["Waytiiwwan qindaa'an","የተዘጋጁ ሰዓታት"],
+  "New section":["Kutaa xiqqaa haaraa","አዲስ ንዑስ ክፍል"],
+  "Section added":["Kutaan xiqqaan dabalameera","ንዑስ ክፍሉ ታክሏል"],
+  "Edit class":["Kutaa gulaali","ክፍሉን አርትዕ"],
+  "Delete class":["Kutaa haqi","ክፍሉን ሰርዝ"],
+  "Add class":["Kutaa dabali","ክፍል ጨምር"],
+  "School information":["Odeeffannoo mana barumsaa","የትምህርት ቤት መረጃ"],
+  "Teacher name":["Maqaa barsiisaa","የመምህር ስም"],
+  "Subject name":["Maqaa barnootaa","የትምህርት ስም"],
+  "Class name":["Maqaa kutaa","የክፍል ስም"],
+  "Add classroom":["Kutaa barnootaa dabali","የመማሪያ ክፍል ጨምር"],
+  "No teachers yet.":["Ammaaf barsiisaan hin jiru.","እስካሁን መምህራን የሉም።"],
+  "No subjects yet.":["Ammaaf barnoonni hin jiru.","እስካሁን ትምህርቶች የሉም።"],
+  "No classrooms yet.":["Ammaaf kutaan barnootaa hin jiru.","እስካሁን የመማሪያ ክፍሎች የሉም።"],
+  "Weekly periods":["Waytii torbanitti","በሳምንት የሰዓት ብዛት"],
+  "Periods per week":["Waytii torbanitti","በሳምንት የሰዓት ብዛት"],
+  "Teacher workload":["Baay'ina hojii barsiisaa","የመምህር የሥራ ጫና"],
+  "Export PDF":["PDF ergi","PDF ላክ"],
+  "Download PDF":["PDF buusi","PDF አውርድ"],
+  "Print School Timetable":["Sagantaa mana barumsaa maxxansi","የትምህርት ቤት የጊዜ ሰሌዳ አትም"],
+  "Whole-school timetable":["Sagantaa mana barumsaa guutuu","የትምህርት ቤቱ አጠቃላይ የጊዜ ሰሌዳ"],
+  "Teacher and room clashes":["Waldhabdee barsiisaa fi kutaa","የመምህር እና የክፍል ግጭቶች"],
+  "No conflicts found.":["Waldhabdeen hin argamne.","ምንም ግጭት አልተገኘም።"],
+  "Reward points":["Qabxii badhaasaa","የሽልማት ነጥቦች"],
+  "Watch rewarded ad":["Beeksisa badhaasaa ilaali","የሽልማት ማስታወቂያ ተመልከት"],
+  "Daily limit":["Daangaa guyyaa","ዕለታዊ ገደብ"],
+  "Transaction history":["Seenaa hojii herregaa","የግብይት ታሪክ"],
+  "No tutorials yet.":["Ammaaf barnoonni viidiyoo hin jiru.","እስካሁን የቪዲዮ ትምህርቶች የሉም።"]
+};
+
+var translationOriginals = new WeakMap();
+var translationAttrOriginals = new WeakMap();
+function translatePhrase(value){
+  var key = String(value == null ? "" : value).trim();
+  if (!key || !I18N[key] || CURRENT_LANG === "en") { return value; }
+  var idx = CURRENT_LANG === "om" ? 0 : 1;
+  var translated = I18N[key][idx];
+  if (!translated) { return value; }
+  var lead = String(value).match(/^\s*/);
+  var tail = String(value).match(/\s*$/);
+  return (lead ? lead[0] : "") + translated + (tail ? tail[0] : "");
+}
+function applyTranslations(root){
+  var scope = root || document.body;
+  if (!scope) { return; }
+  if (document.documentElement) { document.documentElement.lang = CURRENT_LANG || "en"; }
+  var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null, false);
+  var node;
+  while ((node = walker.nextNode())) {
+    if (!translationOriginals.has(node)) { translationOriginals.set(node, node.nodeValue); }
+    var original = translationOriginals.get(node);
+    var next = translatePhrase(original);
+    if (node.nodeValue !== next) { node.nodeValue = next; }
+  }
+  var elements = scope.querySelectorAll ? scope.querySelectorAll("*") : [];
+  for (var i = 0; i < elements.length; i++) {
+    var el = elements[i];
+    var attrs = ["placeholder", "title", "aria-label", "alt"];
+    for (var j = 0; j < attrs.length; j++) {
+      var attr = attrs[j];
+      if (!el.hasAttribute(attr)) { continue; }
+      var store = translationAttrOriginals.get(el);
+      if (!store) { store = {}; translationAttrOriginals.set(el, store); }
+      if (typeof store[attr] === "undefined") { store[attr] = el.getAttribute(attr); }
+      var translatedAttr = translatePhrase(store[attr]);
+      if (el.getAttribute(attr) !== translatedAttr) { el.setAttribute(attr, translatedAttr); }
+    }
+  }
+}
+var translationObserver = null;
+function startTranslationObserver(){
+  if (translationObserver || !document.body || !window.MutationObserver) { return; }
+  translationObserver = new MutationObserver(function(records){
+    for (var i = 0; i < records.length; i++) {
+      var target = records[i].target;
+      if (target && target.nodeType === 1) { applyTranslations(target); }
+      else if (target && target.parentNode) { applyTranslations(target.parentNode); }
+      for (var j = 0; j < records[i].addedNodes.length; j++) {
+        var added = records[i].addedNodes[j];
+        if (added.nodeType === 1) { applyTranslations(added); }
+        else if (added.parentNode) { applyTranslations(added.parentNode); }
+      }
+    }
+  });
+  translationObserver.observe(document.body, {childList:true, subtree:true, characterData:true});
+  applyTranslations(document.body);
+}
 function detectTelegramLanguage(){
   var tu = tgUser() || {};
   var code = String(tu.language_code || "").toLowerCase();
@@ -380,7 +607,8 @@ function syncLanguageSelectors(){
   }
 }
 function loadLanguagePreference(){
-  CURRENT_LANG = detectTelegramLanguage();
+  // English is the default unless this Telegram user has explicitly saved another language.
+  CURRENT_LANG = "en";
   syncLanguageSelectors();
   return api("language.get").then(function(d){
     var lang = String((d || {}).language || "en");
@@ -5243,6 +5471,7 @@ document.addEventListener("DOMContentLoaded", function(){
   }
   // The dashboard opens immediately: no login, no registration.
   syncLanguageSelectors();
+  startTranslationObserver();
   boot();
   // Telegram may deliver initData a moment after the page loads.
   if (!readInitData()) {
