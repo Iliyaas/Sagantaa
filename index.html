@@ -311,7 +311,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 // localStorage; a stale or mistyped value there made EVERY request fail with a
 // connection error, in that browser only. A stored value is now ignored and
 // replaced by the correct endpoint, so a bad leftover can never break the app.
-var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrEI-PFew2nc67g2UEPPi4gu0o929ilkyzcAhhBqee2JoCmg4zctySGfzpMceXghSmq2SGmHSjYduREv7Dfj1M5YTLzUjD1bFtP-n_lTr5tfOjguIuyR_z1P82Gn3c_yD04wWDVmL5TVIHF4ShcmsnzFYPbZ5GZmHjE8KelhnxJh_6_yp-ZTEZs1hmBovLjk8l5bGl";
+var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrEZqvmjW5lcHYRE3u4m3vlhg77HOqqJzFmOlcor-jGm3D08sH2UmiTOWkoX1ZBfuhCIEmWISuyCm6sohKlMCNcUg9_8oxSPJSHnCCSZFeieYmCjBPXcSciYPtI35zDYx1GeUj8jRHAjjGCYXpN3sxstN-CCXk1i9H24GNndQa_ZGwuTVjWc2Vww3n63t8j-i7s4HX";
 try {
   if (localStorage.getItem("tt_api") !== null && localStorage.getItem("tt_api") !== API) {
     localStorage.setItem("tt_api", API);
@@ -510,7 +510,168 @@ var I18N = {
   "Watch rewarded ad":["Beeksisa badhaasaa ilaali","የሽልማት ማስታወቂያ ተመልከት"],
   "Daily limit":["Daangaa guyyaa","ዕለታዊ ገደብ"],
   "Transaction history":["Seenaa hojii herregaa","የግብይት ታሪክ"],
-  "No tutorials yet.":["Ammaaf barnoonni viidiyoo hin jiru.","እስካሁን የቪዲዮ ትምህርቶች የሉም።"]
+  "Guides, video learning and answers to common questions":["Qajeelfamoota, barnoota viidiyoo fi deebii gaaffilee beekamoo","መመሪያዎች፣ የቪዲዮ ትምህርት እና ለተለመዱ ጥያቄዎች መልሶች"],
+  "Welcome to Sagantaa Barnootaa":["Baga gara Sagantaa Barnootaatti dhuftan","ወደ ሳጋንታ ባርኖታ እንኳን በደህና መጡ"],
+  "Choose a guide below or search for a topic. Use the Back button to return to your dashboard.":["Qajeelfama armaan gadii keessaa filadhu yookaan mata duree barbaadi. Gara gabatee hojii deebi'uuf baayitii Duubatti jedhu fayyadami.","ከታች ያለውን መመሪያ ይምረጡ ወይም ርዕስ ይፈልጉ። ወደ ዳሽቦርድዎ ለመመለስ የተመለስ ቁልፉን ይጠቀሙ።"],
+  "A. Getting Started":["A. Jalqaba","A. መጀመር"],
+  "B. School Management Guides":["B. Qajeelfama Bulchiinsa Mana Barumsaa","B. የትምህርት ቤት አስተዳደር መመሪያዎች"],
+  "C. Timetable Generation Guides":["C. Qajeelfama Qopheessuu Sagantaa","C. የጊዜ ሰሌዳ ማመንጨት መመሪያዎች"],
+  "D. PDF and Export Guides":["D. Qajeelfama PDF fi Erguu","D. የPDF እና ወደ ውጭ መላክ መመሪያዎች"],
+  "E. Rewards and Points Guides":["E. Qajeelfama Badhaasaa fi Qabxii","E. የሽልማት እና የነጥብ መመሪያዎች"],
+  "G. Frequently Asked Questions":["G. Gaaffilee Yeroo Baay'ee Gaafataman","G. በተደጋጋሚ የሚጠየቁ ጥያቄዎች"],
+  "Open the application":["Aplikeeshinii bani","መተግበሪያውን ክፈት"],
+  "Create your school workspace":["Iddoo hojii mana barumsaa kee uumi","የትምህርት ቤት የሥራ ቦታዎን ይፍጠሩ"],
+  "Add school information":["Odeeffannoo mana barumsaa dabali","የትምህርት ቤት መረጃ ያክሉ"],
+  "Create classes and sections":["Kutaalee fi kutaa xiqqaa uumi","ክፍሎችን እና ንዑስ ክፍሎችን ይፍጠሩ"],
+  "Set weekly subject periods":["Waytiiwwan barnootaa torbanitti qindeessi","ሳምንታዊ የትምህርት ሰዓቶችን ያዘጋጁ"],
+  "Understand timetable results":["Bu'aa sagantaa hubadhu","የጊዜ ሰሌዳ ውጤቶችን ይረዱ"],
+  "Correct scheduling problems":["Rakkoolee qindeessuu sirreessi","የመመደብ ችግሮችን ያስተካክሉ"],
+  "Print the whole-school timetable":["Sagantaa mana barumsaa guutuu maxxansi","የትምህርት ቤቱን አጠቃላይ የጊዜ ሰሌዳ ያትሙ"],
+  "Download a PDF":["PDF buusi","PDF ያውርዱ"],
+  "Send a PDF through Telegram":["PDF Telegram irratti ergi","PDF በTelegram ይላኩ"],
+  "Other export formats":["Bifa ergaa biroo","ሌሎች የውጭ መላኪያ ቅርጸቶች"],
+  "Watch rewarded advertisements":["Beeksisa badhaasaa ilaali","የሽልማት ማስታወቂያዎችን ይመልከቱ"],
+  "Earn points":["Qabxii argadhu","ነጥቦችን ያግኙ"],
+  "Check your balance":["Haftee kee ilaali","ቀሪ ሂሳብዎን ይመልከቱ"],
+  "Use points for PDF services":["Tajaajila PDF irratti qabxii fayyadami","ለPDF አገልግሎቶች ነጥቦችን ይጠቀሙ"],
+  "Why are some lessons missing after generation?":["Erga qophaa'ee booda barnoonni tokko tokko maaliif hin jirre?","ከተፈጠረ በኋላ አንዳንድ ትምህርቶች ለምን ጎደሉ?"],
+  "Why does a teacher appear more than once at the same time?":["Barsiisaan tokko yeroo tokko keessatti yeroo tokkoo ol maaliif mul'ata?","አንድ መምህር በአንድ ጊዜ ከአንድ ጊዜ በላይ ለምን ይታያል?"],
+  "How can I check teacher workload?":["Baay'ina hojii barsiisaa akkamittan ilaala?","የመምህርን የሥራ ጫና እንዴት ማየት እችላለሁ?"],
+  "Why can't I download or receive a PDF?":["PDF buusuu yookaan fudhachuu maaliif hin danda'u?","PDF ማውረድ ወይም መቀበል ለምን አልችልም?"],
+  "Why did my rewards balance not increase?":["Hafteen badhaasa koo maaliif hin daballe?","የሽልማት ቀሪ ሂሳቤ ለምን አልጨመረም?"],
+  "The advertisement closed or did not finish. Will I get points?":["Beeksisni cufame yookaan hin xumuramne. Qabxii nan argadhaa?","ማስታወቂያው ተዘጋ ወይም አልተጠናቀቀም። ነጥቦችን አገኛለሁ?"],
+  "How do I access my account and school data?":["Herrega koo fi daataa mana barumsaa akkamittan argadha?","የመለያዬን እና የትምህርት ቤት ውሂቤን እንዴት ማግኘት እችላለሁ?"],
+  "Can I use the app on a phone?":["Aplikeeshinii kana bilbila irratti fayyadamuu nan danda'aa?","መተግበሪያውን በስልክ መጠቀም እችላለሁ?"],
+  "Owner Dashboard":["Daashboordii Abbaa Qabeenyaa","የባለቤት ዳሽቦርድ"],
+  "Categories":["Ramaddiiwwan","ምድቦች"],
+  "Tutorial":["Barnoota viidiyoo","ቪዲዮ ትምህርት"],
+  "Untitled":["Mata duree hin qabne","ርዕስ የሌለው"],
+  "Edit Tutorial":["Barnoota gulaali","ትምህርቱን አርትዕ"],
+  "YouTube URL":["URL YouTube","የYouTube URL"],
+  "Video title":["Mata duree viidiyoo","የቪዲዮ ርዕስ"],
+  "Video description":["Ibsa viidiyoo","የቪዲዮ መግለጫ"],
+  "Thumbnail URL":["URL suuraa xixiqqaa","የጥፍር አካል ምስል URL"],
+  "Category":["Ramaddii","ምድብ"],
+  "Display order":["Tartiiba agarsiisaa","የማሳያ ቅደም ተከተል"],
+  "Save Tutorial":["Barnoota olkaa'i","ትምህርቱን አስቀምጥ"],
+  "Delete Tutorial":["Barnoota haqi","ትምህርቱን ሰርዝ"],
+  "No tutorials yet.":["Ammaaf barnoonni viidiyoo hin jiru.","እስካሁን የቪዲዮ ትምህርቶች የሉም።"],
+  "No teachers assigned yet.":["Ammaaf barsiisaan hin ramadamne.","እስካሁን መምህር አልተመደበም።"],
+  "No subjects assigned yet.":["Ammaaf barnoonni hin ramadamne.","እስካሁን ትምህርት አልተመደበም።"],
+  "Add teacher":["Barsiisaa dabali","መምህር ጨምር"],
+  "Add subject":["Barnoota dabali","ትምህርት ጨምር"],
+  "Add classroom":["Kutaa barnootaa dabali","የመማሪያ ክፍል ጨምር"],
+  "Add student":["Barataa dabali","ተማሪ ጨምር"],
+  "Add user":["Fayyadamaa dabali","ተጠቃሚ ጨምር"],
+  "Save changes":["Jijjiirama olkaa'i","ለውጦችን አስቀምጥ"],
+  "Changes saved successfully.":["Jijjiiramni milkaa'inaan olkaa'ameera.","ለውጦቹ በተሳካ ሁኔታ ተቀምጠዋል።"],
+  "Please try again.":["Maaloo irra deebi'ii yaali.","እባክዎ እንደገና ይሞክሩ።"],
+  "Something went wrong.":["Wanti tokko dogoggoreera.","የሆነ ችግር ተፈጥሯል።"],
+  "Network error. Please check your connection.":["Dogoggora neetworkii. Maaloo walitti hidhamiinsa kee mirkaneessi.","የኔትወርክ ስህተት። እባክዎ ግንኙነትዎን ያረጋግጡ።"],
+  "Request failed.":["Gaaffiin hin milkoofne.","ጥያቄው አልተሳካም።"],
+  "Permission denied.":["Hayyamni hin kennamne.","ፈቃድ አልተሰጠም።"],
+  "You do not have permission to perform this action.":["Gocha kana raawwachuuf hayyama hin qabdu.","ይህን ተግባር ለመፈጸም ፈቃድ የለዎትም።"],
+  "Please complete all required fields.":["Maaloo dirreewwan barbaachisoo hunda guuti.","እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ።"],
+  "This field is required.":["Dirreen kun barbaachisaadha.","ይህ መስክ አስፈላጊ ነው።"],
+  "Invalid value.":["Gatiin sirrii miti.","የተሳሳተ እሴት ነው።"],
+  "Are you sure?":["Mirkanaa'aa dha?","እርግጠኛ ነዎት?"],
+  "Are you sure you want to delete this item?":["Wantoota kana haquu akka barbaaddu mirkaneeffatteettaa?","ይህን ንጥል መሰረዝ እንደሚፈልጉ እርግጠኛ ነዎት?"],
+  "Deleted successfully.":["Milkaa'inaan haqameera.","በተሳካ ሁኔታ ተሰርዟል።"],
+  "Added successfully.":["Milkaa'inaan dabalameera.","በተሳካ ሁኔታ ታክሏል።"],
+  "Updated successfully.":["Milkaa'inaan haaromfameera.","በተሳካ ሁኔታ ተዘምኗል።"],
+  "Teacher added successfully.":["Barsiisaan milkaa'inaan dabalameera.","መምህሩ በተሳካ ሁኔታ ታክሏል።"],
+  "Subject added successfully.":["Barnoonni milkaa'inaan dabalameera.","ትምህርቱ በተሳካ ሁኔታ ታክሏል።"],
+  "Class added successfully.":["Kutaan milkaa'inaan dabalameera.","ክፍሉ በተሳካ ሁኔታ ታክሏል።"],
+  "Teacher deleted successfully.":["Barsiisaan milkaa'inaan haqameera.","መምህሩ በተሳካ ሁኔታ ተሰርዟል።"],
+  "Subject deleted successfully.":["Barnoonni milkaa'inaan haqameera.","ትምህርቱ በተሳካ ሁኔታ ተሰርዟል።"],
+  "Class deleted successfully.":["Kutaan milkaa'inaan haqameera.","ክፍሉ በተሳካ ሁኔታ ተሰርዟል።"],
+  "Generate timetable":["Sagantaa qopheessi","የጊዜ ሰሌዳ ፍጠር"],
+  "Timetable generated successfully.":["Sagantaan barnootaa milkaa'inaan qophaa'eera.","የጊዜ ሰሌዳው በተሳካ ሁኔታ ተፈጥሯል።"],
+  "Timetable saved successfully.":["Sagantaan barnootaa milkaa'inaan olkaa'ameera.","የጊዜ ሰሌዳው በተሳካ ሁኔታ ተቀምጧል።"],
+  "No timetable available.":["Sagantaan barnootaa hin jiru.","የጊዜ ሰሌዳ የለም።"],
+  "No lessons found.":["Barnoonni hin argamne.","ትምህርቶች አልተገኙም።"],
+  "All lessons scheduled.":["Barnoonni hundi sagantaa keessa galaniiru.","ሁሉም ትምህርቶች በጊዜ ሰሌዳ ተመድበዋል።"],
+  "Some lessons could not be scheduled.":["Barnoonni tokko tokko sagantaa keessa galuu hin dandeenye.","አንዳንድ ትምህርቶች በጊዜ ሰሌዳ ሊመደቡ አልቻሉም።"],
+  "Teacher conflict detected.":["Waldhabdeen barsiisotaa argameera.","የመምህራን ግጭት ተገኝቷል።"],
+  "Classroom conflict detected.":["Waldhabdeen kutaa barnootaa argameera.","የመማሪያ ክፍል ግጭት ተገኝቷል።"],
+  "Please select a class.":["Maaloo kutaa filadhu.","እባክዎ ክፍል ይምረጡ።"],
+  "Please select a teacher.":["Maaloo barsiisaa filadhu.","እባክዎ መምህር ይምረጡ።"],
+  "Please select a subject.":["Maaloo barnoota filadhu.","እባክዎ ትምህርት ይምረጡ።"],
+  "Teacher":["Barsiisaa","መምህር"],
+  "Subject":["Barnoota","ትምህርት"],
+  "Class":["Kutaa","ክፍል"],
+  "Classroom":["Kutaa barnootaa","የመማሪያ ክፍል"],
+  "Weekly workload":["Baay'ina hojii torbanitti","ሳምንታዊ የሥራ ጫና"],
+  "Assigned periods":["Waytii ramadaman","የተመደቡ የትምህርት ሰዓቶች"],
+  "Available periods":["Waytiiwwan jiran","ያሉ የትምህርት ሰዓቶች"],
+  "Unassigned lessons":["Barnoota hin ramadamne","ያልተመደቡ ትምህርቶች"],
+  "Generation report":["Gabaasa qopheessuu","የማመንጨት ሪፖርት"],
+  "Review and approve":["Ilaaliitii mirkaneessi","ገምግመው ያጽድቁ"],
+  "Approve timetable":["Sagantaa mirkaneessi","የጊዜ ሰሌዳውን ያጽድቁ"],
+  "Export timetable":["Sagantaa ergi","የጊዜ ሰሌዳ ወደ ውጭ ላክ"],
+  "PDF downloaded successfully.":["PDF milkaa'inaan buufameera.","PDF በተሳካ ሁኔታ ወርዷል።"],
+  "PDF sent to your Telegram chat.":["PDF gara haasawa Telegram keetti ergameera.","PDF ወደ Telegram ውይይትዎ ተልኳል።"],
+  "PDF export failed.":["PDF erguun hin milkoofne.","PDF መላክ አልተሳካም።"],
+  "Not enough points.":["Qabxiin gahaan hin jiru.","በቂ ነጥቦች የሉም።"],
+  "Insufficient points balance.":["Hafteen qabxii gahaa miti.","የነጥብ ቀሪ ሂሳብ በቂ አይደለም።"],
+  "Points added successfully.":["Qabxiin milkaa'inaan dabalameera.","ነጥቦች በተሳካ ሁኔታ ታክለዋል።"],
+  "Reward received successfully.":["Badhaasni milkaa'inaan argameera.","ሽልማቱ በተሳካ ሁኔታ ተቀብለዋል።"],
+  "Ad completed successfully.":["Beeksisni milkaa'inaan xumurameera.","ማስታወቂያው በተሳካ ሁኔታ ተጠናቋል።"],
+  "Ad was not completed.":["Beeksisni hin xumuramne.","ማስታወቂያው አልተጠናቀቀም።"],
+  "Daily reward limit reached.":["Daangaan badhaasa guyyaa ga'eera.","የዕለታዊ ሽልማት ገደብ ደርሷል።"],
+  "Reward history":["Seenaa badhaasaa","የሽልማት ታሪክ"],
+  "No transactions yet.":["Ammaaf hojii herregaa hin jiru.","እስካሁን ግብይቶች የሉም።"],
+  "Date":["Guyyaa","ቀን"],
+  "Status":["Haala","ሁኔታ"],
+  "Amount":["Hamma","መጠን"],
+  "Description":["Ibsa","መግለጫ"],
+  "Role":["Gahee","ሚና"],
+  "Administrator":["Bulchaa","አስተዳዳሪ"],
+  "Owner":["Abbaa qabeenyaa","ባለቤት"],
+  "Student":["Barataa","ተማሪ"],
+  "Teacher account":["Herrega barsiisaa","የመምህር መለያ"],
+  "User management":["Bulchiinsa fayyadamtootaa","የተጠቃሚዎች አስተዳደር"],
+  "Registered users":["Fayyadamtoota galmaa'an","የተመዘገቡ ተጠቃሚዎች"],
+  "No users found.":["Fayyadamtoonni hin argamne.","ተጠቃሚዎች አልተገኙም።"],
+  "Search by name":["Maqaan barbaadi","በስም ይፈልጉ"],
+  "Profile":["Piroofaayilii","መገለጫ"],
+  "Account settings":["Qindaa'ina herregaa","የመለያ ቅንብሮች"],
+  "School information saved.":["Odeeffannoon mana barumsaa olkaa'ameera.","የትምህርት ቤት መረጃ ተቀምጧል።"],
+  "School name is required.":["Maqaan mana barumsaa barbaachisaadha.","የትምህርት ቤት ስም ያስፈልጋል።"],
+  "No data available.":["Daataan hin jiru.","ምንም ውሂብ የለም።"],
+  "Loading...":["Fe'amaa jira...","በመጫን ላይ..."],
+  "Please wait...":["Maaloo eegi...","እባክዎ ይጠብቁ..."],
+  "Try again":["Irra deebi'ii yaali","እንደገና ይሞክሩ"],
+  "Close":["Cufi","ዝጋ"],
+  "Next":["Itti aanu","ቀጣይ"],
+  "Previous":["Kan duraa","ቀዳሚ"],
+  "Today":["Har'a","ዛሬ"],
+  "Monday":["Wiixata","ሰኞ"],
+  "Tuesday":["Kibxata","ማክሰኞ"],
+  "Wednesday":["Roobii","ረቡዕ"],
+  "Thursday":["Kamiisa","ሐሙስ"],
+  "Friday":["Jimaata","ዓርብ"],
+  "Saturday":["Sanbata","ቅዳሜ"],
+  "Sunday":["Dilbata","እሁድ"],
+  "Morning":["Ganama","ጠዋት"],
+  "Afternoon":["Waaree booda","ከሰዓት በኋላ"],
+  "Break":["Boqonnaa","ዕረፍት"],
+  "Period":["Waytii","የትምህርት ሰዓት"],
+  "Start time":["Yeroo jalqabaa","የመጀመሪያ ሰዓት"],
+  "End time":["Yeroo xumuraa","የመጨረሻ ሰዓት"],
+  "Print preview":["Dursee maxxansuu ilaali","የህትመት ቅድመ እይታ"],
+  "Whole School Timetable":["Sagantaa Mana Barumsaa Guutuu","የትምህርት ቤቱ አጠቃላይ የጊዜ ሰሌዳ"],
+  "Teacher Workload Table":["Gabatee Baay'ina Hojii Barsiisotaa","የመምህራን የሥራ ጫና ሰንጠረዥ"],
+  "Full Name of Teachers":["Maqaa Guutuu Barsiisotaa","የመምህራን ሙሉ ስም"],
+  "Subject Taught":["Gosa Barnootaa Barsiifamu","የሚያስተምሩት ትምህርት"],
+  "Number of Periods":["Baay'ina Waytii","የሰዓት ብዛት"],
+  "Prepared by":["Qopheessaan","አዘጋጅ"],
+  "Approved by":["Mirkaneessaan","አጽዳቂ"],
+  "School director":["Daarektara mana barumsaa","የትምህርት ቤት ዳይሬክተር"],
+  "Print":["Maxxansi","አትም"],
+  "Download":["Buusi","አውርድ"],
+  "No video tutorials yet":["Ammaaf barnoonni viidiyoo hin jiru","እስካሁን የቪዲዮ ትምህርቶች የሉም"],
+  "Tutorial videos will appear here after the owner adds YouTube links in the Tutorial Management Dashboard.":["Abbaan appii linkii YouTube Daashboordii Bulchiinsa Barnootaa keessatti erga dabalee booda viidiyoon asitti mul'ata.","ባለቤቱ በትምህርት አስተዳደር ዳሽቦርድ ውስጥ የYouTube ሊንኮችን ካከለ በኋላ ቪዲዮዎች እዚህ ይታያሉ።"],
 };
 
 var translationOriginals = new WeakMap();
@@ -631,7 +792,7 @@ function esc(v){
 function toast(m, kind){
   var t = $("toast");
   t.className = "on" + (kind ? " " + kind : "");
-  t.textContent = m;
+  t.textContent = (typeof translatePhrase === "function") ? translatePhrase(m) : m;
   setTimeout(function(){ t.className = ""; }, 3800);
 }
 function api(action, extra){
@@ -1042,15 +1203,6 @@ function menuView(){
   }
   }
 function helpView(){
-  var videos = [
-    {title:"Getting started with Sagantaa Barnootaa", desc:"Learn how to open the Mini App and create your school's workspace.", q:"Sagantaa Barnootaa Smart School Timetable Generator getting started"},
-    {title:"Adding school information and setting periods", desc:"Set your school name, working days, periods and school hours.", q:"school timetable generator add school information set periods"},
-    {title:"Adding teachers, classes and subjects", desc:"Prepare the basic information needed before generating a timetable.", q:"school timetable generator add teachers classes subjects"},
-    {title:"Setting weekly subject periods", desc:"Enter the weekly lesson requirements for each class and subject.", q:"school timetable curriculum weekly subject periods"},
-    {title:"Generating and understanding a timetable", desc:"Generate a weekly schedule and understand the timetable results.", q:"school timetable generator generate weekly timetable"},
-    {title:"Printing and exporting the whole-school timetable", desc:"Prepare a whole-school timetable and export PDF or spreadsheet files.", q:"school whole school timetable export PDF Excel"},
-    {title:"Rewards points and PDF delivery", desc:"Learn how rewarded ads earn points and how points can be used for PDF services.", q:"Sagantaa Barnootaa rewards points PDF"}
-  ];
   var h = head("Help & Tutorials", "Guides, video learning and answers to common questions",
     "<button class='ghost' id='helpBack'>Back to Dashboard</button>");
   h += "<div class='card'><h2>Welcome to Sagantaa Barnootaa</h2><p class='muted'>Sagantaa Barnootaa helps schools organize teachers, classes, subjects and weekly lessons, generate timetables, and export or deliver timetable PDFs. Your Telegram account is your sign-in; your school's workspace remains separate from other schools.</p><label class='f'><span>Search help articles</span><input id='helpSearch' type='search' placeholder='Search teachers, classes, PDF, rewards...'></label><div class='note'>Choose a guide below or search for a topic. Use the Back button to return to your dashboard.</div></div>";
@@ -1093,13 +1245,6 @@ function helpView(){
     }
     h += "</div>";
   }
-  h += "<div class='card'><h2>F. YouTube Video Tutorials</h2><p class='muted'>Tap Watch Video to open YouTube results for the selected topic. These are topic-specific YouTube search links, not verified individual video uploads. Exact video thumbnails and direct video links can be added when you provide your tutorial URLs.</p><div class='row'>";
-  for (var v=0; v<videos.length; v++){
-    var vid=videos[v];
-    var url="https://www.youtube.com/results?search_query="+encodeURIComponent(vid.q);
-    h += "<div class='help-item' data-search='"+esc((vid.title+" "+vid.desc).toLowerCase())+"' style='background:#141d2d;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px'><a href='"+url+"' target='_blank' rel='noopener' style='text-decoration:none;color:inherit'><div style='height:104px;background:linear-gradient(135deg,#17345a,#35285f);display:flex;align-items:center;justify-content:center;font-size:34px' aria-label='Video tutorial thumbnail'>▶</div></a><div style='padding:11px'><b style='display:block;margin-bottom:5px'>"+esc(vid.title)+"</b><p class='muted' style='font-size:12px;margin:0 0 10px'>"+esc(vid.desc)+"</p><a href='"+url+"' target='_blank' rel='noopener'><button class='sm primary' type='button'>▶ Watch Video</button></a></div></div>";
-  }
-  h += "</div></div>";
   var faqs=[
     ["Why are some lessons missing after generation?","Check the curriculum weekly periods, teacher assignments, teacher availability, school days and available teaching periods. A lesson may remain unplaced when the requirements cannot fit without a scheduling conflict. Review the generation result and Conflicts page."],
     ["Why does a teacher appear more than once at the same time?","Review the Conflicts page and the teacher assignments for the affected lessons. Edit the conflicting lesson or correct the teacher assignment, then regenerate or recheck the timetable."],
@@ -1121,7 +1266,7 @@ function helpView(){
     var rows=td.tutorials||[], cats=td.categories||[];
     var extra="<div class='card' id='dynamicTutorials'><h2>Video Tutorials</h2>";
     if(td.is_owner){extra+="<div style='margin-bottom:12px'><button class='primary' id='openTutorialOwner'>Owner Dashboard · Manage Tutorials</button></div>";}
-    if(!rows.length){extra+="<p class='muted'>New video tutorials will appear here.</p>";}
+    if(!rows.length){extra+="<div class='empty' style='margin-top:10px'><b>No video tutorials yet</b><p class='muted' style='margin:6px 0 0'>Tutorial videos will appear here after the owner adds YouTube links in the Tutorial Management Dashboard.</p></div>";}
     rows.sort(function(a,b){return (a.order||0)-(b.order||0);});
     for(var q=0;q<rows.length;q++){
       var tr=rows[q], title=tutorialText(tr,"titles")||"Tutorial";
@@ -2359,18 +2504,14 @@ function uniqueActionId(prefix){
 var REWARD_BUSY = false;
 var REWARD_DATA = null;
 function rewardsRender(d, statusText){
-  REWARD_DATA = d || {balance: 0, ads_watched: 0, total_earned: 0};
+  REWARD_DATA = d || {balance: 0};
   var balance = Math.max(0, Number(REWARD_DATA.balance || 0));
-  var watched = Math.max(0, Number(REWARD_DATA.ads_watched || 0));
-  var earned = Math.max(0, Number(REWARD_DATA.total_earned || 0));
   var remaining = Math.max(0, 5000 - balance);
   var adsNeeded = Math.ceil(remaining / 500);
   var percent = Math.min(100, Math.round(balance / 5000 * 100));
   var h = head("Rewards", "Earn points by watching verified Monetag advertisements");
   h += "<div class='kpis'>";
   h += "<div class='kpi ok'><div class='v'>" + balance.toLocaleString() + "</div><div class='l'>Available points</div></div>";
-  h += "<div class='kpi'><div class='v'>" + watched.toLocaleString() + "</div><div class='l'>Verified ads watched</div></div>";
-  h += "<div class='kpi'><div class='v'>" + earned.toLocaleString() + "</div><div class='l'>Total points earned</div></div>";
   h += "</div><div class='card'><h2>PDF download target</h2>";
   h += "<div style='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px'><b>" + balance.toLocaleString() + " / 5,000 points</b><span class='pill'>" + percent + "% complete</span></div>";
   h += "<div style='height:12px;background:#111827;border:1px solid var(--line);border-radius:20px;overflow:hidden'><div style='height:100%;width:" + percent + "%;background:linear-gradient(90deg,#2ecc8f,#3d8bfd);border-radius:20px'></div></div>";
