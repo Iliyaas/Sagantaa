@@ -311,7 +311,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 // localStorage; a stale or mistyped value there made EVERY request fail with a
 // connection error, in that browser only. A stored value is now ignored and
 // replaced by the correct endpoint, so a bad leftover can never break the app.
-var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrEZqvmjW5lcHYRE3u4m3vlhg77HOqqJzFmOlcor-jGm3D08sH2UmiTOWkoX1ZBfuhCIEmWISuyCm6sohKlMCNcUg9_8oxSPJSHnCCSZFeieYmCjBPXcSciYPtI35zDYx1GeUj8jRHAjjGCYXpN3sxstN-CCXk1i9H24GNndQa_ZGwuTVjWc2Vww3n63t8j-i7s4HX";
+var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrFE8y-90Q_KrsR74OgrVR_1lIEgYgyYUxffSz1yfHFACCKICMOsXtgPoABjAyT8zOw81boWhDc7Zb3xtZ32vOqKdWVfOaLnyVCoMliAVY1-aMN4VXqvua3I0tEq6kCbpVuShE7sIYlDAOGEohaHRrFhgyJQ7KHrlOocvauyCReJOtG8CghaAtOEjGqyTXKInrG93F";
 try {
   if (localStorage.getItem("tt_api") !== null && localStorage.getItem("tt_api") !== API) {
     localStorage.setItem("tt_api", API);
@@ -1312,6 +1312,7 @@ function tutorialAdminView(){
     var ts=d.tutorials||[], cs=d.categories||[];
     api("tutorial.stats").then(function(st){
       var h=head("Owner Dashboard","Manage YouTube tutorials and categories","<button class='ghost' id='tutBack'>Back to Help</button>");
+      h+="<div class='card'><button class='primary' id='usageAnalyticsOpen'>Usage Analytics</button><div class='muted' style='margin-top:6px;font-size:12px'>Daily, monthly, yearly and lifetime app usage.</div></div>";
       h+="<div class='kpis'><div class='kpi'><div class='v'>"+(st.tutorial_count||0)+"</div><div class='l'>Tutorials</div></div><div class='kpi'><div class='v'>"+(st.active_count||0)+"</div><div class='l'>Active</div></div><div class='kpi'><div class='v'>"+(st.category_count||0)+"</div><div class='l'>Categories</div></div><div class='kpi'><div class='v'>"+(st.total_views||0)+"</div><div class='l'>Views</div></div></div>";
       h+="<div class='card'><div class='row'><button class='primary' id='tutAdd'>+ Add Tutorial</button><button id='catAdd'>+ Add Category</button></div></div><div class='card'><h2>Manage Tutorials</h2>";
       if(!ts.length){h+="<div class='empty'>No tutorials yet. Tap Add Tutorial to add your first YouTube video.</div>";}
@@ -1320,6 +1321,7 @@ function tutorialAdminView(){
       for(var c=0;c<cs.length;c++){h+="<div style='padding:8px 0;border-top:1px solid var(--line)'><b>"+esc(cs[c].names&&cs[c].names.en||"")+"</b><button class='sm bad' style='float:right' data-cdel='"+esc(cs[c].id)+"'>Delete</button></div>";}
       h+="</div><div class='card'><button class='ghost' id='tutBack2'>Back to Help & Tutorials</button></div>";
       $("main").innerHTML=h;
+      $("usageAnalyticsOpen").onclick=usageAnalyticsView;
       function back(){go("help");}
       $("tutBack").onclick=back;$("tutBack2").onclick=back;
       $("tutAdd").onclick=function(){tutorialEditForm(null);};
@@ -1331,6 +1333,24 @@ function tutorialAdminView(){
       var cds=$("main").querySelectorAll("[data-cdel]");
       for(var k=0;k<cds.length;k++){cds[k].onclick=function(){var cid=this.getAttribute("data-cdel");if(confirm("Delete this category? It must not contain tutorials.")){api("tutorial.category.delete",{id:cid}).then(tutorialAdminView).catch(fail);}};}
     }).catch(fail);
+  }).catch(fail);
+}
+function usageAnalyticsView(){
+  api("usage.stats").then(function(d){
+    var h=head("Usage Analytics","Application usage across all registered users and schools",
+      "<button class='ghost' id='usageBack'>Back to Owner Dashboard</button>");
+    h+="<div class='card'><div class='row' style='align-items:center'><div class='muted'>Timezone: "+esc(d.timezone||"Africa/Addis_Ababa")+" · Date: "+esc(d.date||"-")+"</div><button class='sm' id='usageRefresh'>Refresh</button></div></div>";
+    h+="<h2>Today</h2><div class='kpis'>";
+    h+="<div class='kpi'><div class='v'>"+(d.daily_logins||0)+"</div><div class='l'>Unique login users</div></div>";
+    h+="<div class='kpi'><div class='v'>"+(d.daily_generated||0)+"</div><div class='l'>Timetables generated</div></div>";
+    h+="<div class='kpi'><div class='v'>"+(d.daily_downloaded||0)+"</div><div class='l'>Timetables downloaded / sent</div></div></div>";
+    h+="<h2>This Month</h2><div class='kpis'><div class='kpi'><div class='v'>"+(d.monthly_generated||0)+"</div><div class='l'>Timetables generated</div></div><div class='kpi'><div class='v'>"+(d.monthly_downloaded||0)+"</div><div class='l'>Timetables downloaded / sent</div></div></div>";
+    h+="<h2>This Year</h2><div class='kpis'><div class='kpi'><div class='v'>"+(d.yearly_generated||0)+"</div><div class='l'>Timetables generated</div></div><div class='kpi'><div class='v'>"+(d.yearly_downloaded||0)+"</div><div class='l'>Timetables downloaded / sent</div></div></div>";
+    h+="<h2>Lifetime</h2><div class='kpis'><div class='kpi'><div class='v'>"+(d.lifetime_generated||0)+"</div><div class='l'>Timetables generated</div></div><div class='kpi'><div class='v'>"+(d.lifetime_downloaded||0)+"</div><div class='l'>Timetables downloaded / sent</div></div></div>";
+    h+="<div class='card'><div class='muted' style='font-size:12px'>Usage tracking began: "+esc(d.tracking_started||d.date||"-")+". Historical daily, monthly and yearly activity before tracking began is not included. Login users are unique Telegram accounts per Addis Ababa calendar day. Download totals include successful PDF downloads and successful Telegram PDF deliveries.</div></div>";
+    $("main").innerHTML=h;
+    $("usageBack").onclick=tutorialAdminView;
+    $("usageRefresh").onclick=usageAnalyticsView;
   }).catch(fail);
 }
 function tutorialEditForm(row){
