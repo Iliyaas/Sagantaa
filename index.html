@@ -311,7 +311,7 @@ table.ptsumt tr:nth-child(even) td{background: #f6f8fc;}
 // localStorage; a stale or mistyped value there made EVERY request fail with a
 // connection error, in that browser only. A stored value is now ignored and
 // replaced by the correct endpoint, so a bad leftover can never break the app.
-var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrFHd9k8EiAuwlqAfELbYFey33D-l1J5g9QhChrFSEW6zc49xQaV-R1qGLFOGLqP_8kCmk3CzjMkrA5kKbZ7IrNyMmVeKCjeYtyDnhq43jteWqhvOFeXmO_8QDX4fKINV3DLgt60IjeN0SiN3Qon7e0xRrzfvMdElhYQKvAlAcACt-7URAfouv6TNe0MNv7h8k2XBk";
+var API = "https://api.telebotcreator.com/new-webhook?data=gAAAAABrFHlwjI1fhDXRJBhSVD7LD-3QhpvIM0tv_HkB5xFfaO30CFDWG25T9dRepKv74nGOzznhnWd5jdUjlwwN5hJLk6OWd70Dw41XulrzoqNEGiqESG0mGyeLMD9x6H742XH1BH8atZqAIXSq1R6DAdqUXRD9XMNadtcYMEVMUTEYc_4QN4N93CLVW8Gb2QszBHgldj0s";
 try {
   if (localStorage.getItem("tt_api") !== null && localStorage.getItem("tt_api") !== API) {
     localStorage.setItem("tt_api", API);
@@ -5250,6 +5250,18 @@ function ttExportPdf(){
   });
 }
 function ttPdfFailed(msg){
+  var lower = String(msg || "").toLowerCase();
+  var insufficientPoints = lower.indexOf("point") >= 0 &&
+    (lower.indexOf("insufficient") >= 0 || lower.indexOf("not enough") >= 0 ||
+     lower.indexOf("need") >= 0 || lower.indexOf("balance") >= 0 ||
+     lower.indexOf("cost") >= 0);
+  if (insufficientPoints) {
+    modal("PDF not sent",
+      "<div class='errbox'>" + esc(msg) + "</div>"
+      + "<div class='note'>You need more points. Watch valued advertisements to collect 500 points each.</div>",
+      function(){ closeModal(); go("rewards"); }, "Collect Points");
+    return;
+  }
   modal("PDF not sent",
     "<div class='errbox'>" + esc(msg) + "</div>"
     + "<div class='note'>If you have never opened this bot in a private chat, press Start there once, then retry.</div>",
