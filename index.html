@@ -5244,6 +5244,21 @@ function ttExportPdf(){
   });
 }
 function ttPdfFailed(msg){
+  // If the only problem is an insufficient points balance, send the user
+  // directly to Rewards instead of retrying the same PDF delivery request.
+  var insufficientPoints = /costs?\s*5,?000\s*points|need\s+[0-9,]+\s+more\s+points|insufficient\s+points|not enough points/i.test(String(msg || ""));
+  if (insufficientPoints) {
+    modal("PDF not sent",
+      "<div class='errbox'>" + esc(msg) + "</div>"
+      + "<div class='note'>Open Rewards to watch valued advertisements and collect points. Each valued ad adds 500 points to your balance.</div>",
+      function(){
+        closeModal();
+        go("rewards");
+      }, "Collect Points");
+    return;
+  }
+
+  // Keep the original Retry behaviour for Telegram delivery and other errors.
   modal("PDF not sent",
     "<div class='errbox'>" + esc(msg) + "</div>"
     + "<div class='note'>If you have never opened this bot in a private chat, press Start there once, then retry.</div>",
