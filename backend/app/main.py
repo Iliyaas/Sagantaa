@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
+from app.compat import success_response
 from app.database import database_is_ready
 from app.security.telegram import TelegramAuthError, verify_telegram_init_data
 
@@ -62,11 +63,7 @@ def authenticate_telegram(payload: TelegramInitDataRequest):
 
     # This endpoint verifies identity only. It does not create a user, school,
     # session, membership, or any database record.
-    return {
-        "ok": True,
-        "result": {
-            "ok": True,
-            "authenticated": True,
-            "identity": identity,
-        },
-    }
+    return success_response({
+        "authenticated": True,
+        "identity": identity,
+    })
